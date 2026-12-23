@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jリーグ  オリジナルクラブを作ろう</title>
+  <meta name="description" content="Jリーグ全60クラブの駅・スタジアム・収容人数・チームカラー・監督・スローガン・公式マスコットをスロットでごちゃ混ぜにして、オリジナルの架空クラブ紹介カードを作れるWebアプリです。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Jリーグ  オリジナルクラブを作ろう" />
+  <meta property="og:description" content="Jリーグ全60クラブの情報をスロットでごちゃ混ぜにして、オリジナルの架空クラブ紹介カードを作ろう！" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --text-main: #111827;
+      --text-sub: #4b5563;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Header */
+    .site-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .site-title {
+      font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .site-desc {
+      font-size: 0.875rem;
+      color: var(--text-sub);
+    }
+
+    /* Card Surface */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    /* Controls */
+    .input-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .team-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .team-input {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      padding: 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #f9fafb;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .team-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-random {
+      height: 46px;
+      padding: 0 16px;
+      font-size: 0.92rem;
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .btn-random:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-spin {
+      width: 100%;
+      height: 54px;
+      font-size: 1.08rem;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
+      margin-bottom: 14px;
+    }
+
+    .btn-spin:hover:not(:disabled) {
+      background: linear-gradient(135deg, #be123c 0%, #9f1239 100%);
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-label-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: 999px;
+      transition: background-color 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Slot Results Grid */
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .reels-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .reel-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 76px;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+    }
+
+    .reel-card.spinning {
+      background: #fff1f2;
+      border-color: #fda4af;
+    }
+
+    .reel-card.locked-pop {
+      animation: popStop 0.22s ease-out;
+    }
+
+    @keyframes popStop {
+      0% { transform: scale(0.97); }
+      60% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    .reel-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .reel-value-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .reel-value {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    .color-chips {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(15, 23, 42, 0.2);
+      display: inline-block;
+    }
+
+    .color-dot + .color-dot {
+      margin-left: -5px;
+    }
+
+    .reel-origin {
+      margin-top: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .show-origin .reel-origin {
+      display: block;
+    }
+
+    /* Card Preview & Share */
+    .preview-wrap {
+      background: #e5e7eb;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      line-height: 0;
+    }
+
+    .preview-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .preview-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-save {
+      height: 48px;
+      font-size: 0.95rem;
+      color: #ffffff;
+      background: var(--accent);
+    }
+
+    .btn-save:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-x {
+      height: 48px;
+      font-size: 0.95rem;
+      color: #ffffff;
+      background: #000000;
+    }
+
+    .btn-x:hover:not(:disabled) {
+      background: #27272a;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="site-header">
+      <h1 class="site-title">Jリーグ  オリジナルクラブを作ろう</h1>
+      <p class="site-desc">Jリーグ全60クラブの情報をごちゃ混ぜにして架空のクラブを作ろう (2026/27シーズン最新データ)</p>
+    </header>
+
+    <!-- Controls -->
+    <section class="panel" aria-label="スロット操作">
+      <label class="input-label" for="teamNameInput">チーム名</label>
+      <div class="team-input-row">
+        <input
+          id="teamNameInput"
+          class="team-input"
+          type="text"
+          maxlength="32"
+          placeholder="チーム名を入力"
+          autocomplete="off"
+        />
+        <button id="randomNameBtn" class="btn btn-random" type="button">🎲 ランダム</button>
+      </div>
+
+      <button id="spinBtn" class="btn btn-spin" type="button">🎰 スロットを回す</button>
+
+      <div class="toggle-row">
+        <span class="toggle-label-text">出典チーム名を表示</span>
+        <label class="switch" aria-label="出典チーム名を表示">
+          <input id="originToggle" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Slot Results -->
+    <section class="panel" aria-label="スロット結果">
+      <h2 class="section-title">スロット結果 (8項目)</h2>
+      <div id="reelsGrid" class="reels-grid"></div>
+    </section>
+
+    <!-- Card Preview & Share -->
+    <section class="panel" aria-label="クラブ紹介カード">
+      <h2 class="section-title">マイクラブ紹介カード</h2>
+      <div class="preview-wrap">
+        <img id="cardPreviewImg" class="preview-img" alt="生成されたマイクラブ紹介カード" />
+      </div>
+      <p class="preview-hint">スマホの方は画像を長押しして保存することもできます</p>
+      <div class="action-row">
+        <button id="saveBtn" class="btn btn-save" type="button">📥 画像を保存 (PNG)</button>
+        <button id="shareBtn" class="btn btn-x" type="button">𝕏 Xでシェア</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Offscreen Canvas for Card Rendering -->
+  <canvas id="cardCanvas" class="hidden-canvas" width="1200" height="900"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+         1. ALL 60 J.LEAGUE CLUBS DATA (2026-12-23 / Facility Total Capacity)
+         ========================================================================= */
+      const CLUBS_DATA = [
+        // J1 (20 Clubs)
+        { name: "鹿島アントラーズ", station: "鹿島サッカースタジアム駅", access: "徒歩約1分", stadium: "メルカリスタジアム", capacity: "40,728人", colorName: "ディープレッド×ネイビー", primaryColor: "#B7193F", secondaryColor: "#132241", manager: "鬼木 達", slogan: "Football Dream 共闘" },
+        { name: "水戸ホーリーホック", station: "JR東海駅", access: "徒歩約40分", stadium: "水戸信用金庫スタジアム", capacity: "22,002人", colorName: "ロイヤルブルー×ホワイト", primaryColor: "#005BAC", secondaryColor: "#FFFFFF", manager: "森 直樹", slogan: "新しい原風景をこの街に" },
+        { name: "浦和レッズ", station: "浦和美園駅", access: "徒歩約15分", stadium: "埼玉スタジアム2002", capacity: "63,700人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#E60012", secondaryColor: "#111111", manager: "曺 貴裁", slogan: "We are REDS!" },
+        { name: "ジェフユナイテッド千葉", station: "JR蘇我駅", access: "徒歩約8分", stadium: "フクダ電子アリーナ", capacity: "19,781人", colorName: "ブライトイエロー×グリーン", primaryColor: "#F8E000", secondaryColor: "#008941", manager: "小林 慶行", slogan: "WIN BY ALL!" },
+        { name: "柏レイソル", station: "JR柏駅", access: "徒歩約20分", stadium: "三協フロンテア柏スタジアム", capacity: "15,109人", colorName: "サンイエロー×ブラック", primaryColor: "#FFF100", secondaryColor: "#111111", manager: "リカルド・ロドリゲス", slogan: "No! REYSOL No LIFE" },
+        { name: "FC東京", station: "京王 飛田給駅", access: "徒歩約5分", stadium: "味の素スタジアム", capacity: "49,970人", colorName: "コバルトブルー×レッド", primaryColor: "#004098", secondaryColor: "#E60012", manager: "松橋 力蔵", slogan: "東京が熱狂" },
+        { name: "東京ヴェルディ", station: "京王 飛田給駅", access: "徒歩約5分", stadium: "味の素スタジアム", capacity: "49,970人", colorName: "フォレストグリーン×ゴールド", primaryColor: "#00693E", secondaryColor: "#C5A059", manager: "相馬 直樹", slogan: "共に、さらなる高みへ" },
+        { name: "FC町田ゼルビア", station: "小田急 鶴川駅", access: "徒歩約50分", stadium: "町田GIONスタジアム", capacity: "15,489人", colorName: "ロイヤルブルー×ゴールド", primaryColor: "#004EA2", secondaryColor: "#C9A959", manager: "黒田 剛", slogan: "妥協なき、頂点へ。" },
+        { name: "川崎フロンターレ", station: "JR武蔵中原駅", access: "徒歩約15分", stadium: "Uvanceとどろきスタジアム by Fujitsu", capacity: "27,495人", colorName: "スカイブルー×ブラック", primaryColor: "#00A0E9", secondaryColor: "#111111", manager: "長谷部 茂利", slogan: "Blue Way 044" },
+        { name: "横浜F・マリノス", station: "JR小机駅", access: "徒歩約7分", stadium: "日産スタジアム", capacity: "72,327人", colorName: "トリコロール (ブルー×ホワイト×レッド)", primaryColor: "#004098", secondaryColor: "#E60012", manager: "スティーブ・コリカ", slogan: "All Hands on Deck!" },
+        { name: "清水エスパルス", station: "JR清水駅", access: "徒歩約70分", stadium: "IAIスタジアム日本平", capacity: "20,248人", colorName: "ビビッドオレンジ×ディープブルー", primaryColor: "#F37021", secondaryColor: "#003366", manager: "吉田 孝行", slogan: "ONE FAMILY WE RISE" },
+        { name: "名古屋グランパス", station: "名鉄 豊田市駅", access: "徒歩約15分", stadium: "豊田スタジアム", capacity: "44,380人", colorName: "バーミリオンレッド×イエロー", primaryColor: "#D70C18", secondaryColor: "#F5A623", manager: "ミハイロ・ペトロヴィッチ", slogan: "Never Give Up for the win." },
+        { name: "京都サンガF.C.", station: "JR亀岡駅", access: "徒歩約3分", stadium: "サンガスタジアム by KYOCERA", capacity: "21,600人", colorName: "ロイヤルパープル×ブラック", primaryColor: "#6B1F7C", secondaryColor: "#111111", manager: "ランコ・ポポヴィッチ", slogan: "Take the Crown" },
+        { name: "ガンバ大阪", station: "大阪モノレール 万博記念公園駅", access: "徒歩約15分", stadium: "パナソニック スタジアム 吹田", capacity: "39,694人", colorName: "コバルトブルー×ブラック", primaryColor: "#004EA2", secondaryColor: "#111111", manager: "明神 智和", slogan: "BE THE HEAT , BE THE HEART" },
+        { name: "セレッソ大阪", station: "JR鶴ケ丘駅", access: "徒歩約5分", stadium: "YANMAR HANASAKA STADIUM", capacity: "24,665人", colorName: "チェリーピンク×ネイビー", primaryColor: "#E4007F", secondaryColor: "#0B1B3D", manager: "大島 康明 (暫定)", slogan: "咲かせよう。" },
+        { name: "ヴィッセル神戸", station: "地下鉄 御崎公園駅", access: "徒歩約5分", stadium: "ノエビアスタジアム神戸", capacity: "30,132人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#9B0029", secondaryColor: "#111111", manager: "ミヒャエル・スキッベ", slogan: "一致団結" },
+        { name: "ファジアーノ岡山", station: "JR岡山駅", access: "徒歩約20分", stadium: "JFE晴れの国スタジアム", capacity: "20,000人", colorName: "ワインレッド×ネイビー", primaryColor: "#A50034", secondaryColor: "#1C2B4B", manager: "木山 隆之", slogan: "子どもたちに夢を！" },
+        { name: "サンフレッチェ広島", station: "広電 原爆ドーム前電停", access: "徒歩約8分", stadium: "エディオンピースウイング広島", capacity: "28,520人", colorName: "バイオレット×ゴールド", primaryColor: "#522D80", secondaryColor: "#C9A959", manager: "バルトシュ・ガウル", slogan: "ONE VIOLET" },
+        { name: "アビスパ福岡", station: "地下鉄 福岡空港駅", access: "徒歩約25分", stadium: "ベスト電器スタジアム", capacity: "21,562人", colorName: "ディープネイビー×シルバー", primaryColor: "#002654", secondaryColor: "#B0B7BC", manager: "城福 浩", slogan: "感動と勝ちにこだわる" },
+        { name: "V・ファーレン長崎", station: "JR浦上駅", access: "徒歩約8分", stadium: "PEACE STADIUM Connected by SoftBank", capacity: "20,268人", colorName: "ブライトブルー×オレンジ", primaryColor: "#005BAC", secondaryColor: "#F37021", manager: "齊藤 俊秀", slogan: "BEYOND the DREAM." },
+
+        // J2 (20 Clubs)
+        { name: "北海道コンサドーレ札幌", station: "地下鉄 福住駅", access: "徒歩約10分", stadium: "大和ハウス プレミストドーム", capacity: "41,580人", colorName: "スカーレットレッド×ブラック", primaryColor: "#D70C18", secondaryColor: "#111111", manager: "川井 健太", slogan: "北海道とともに、世界へ" },
+        { name: "ヴァンラーレ八戸", station: "JR陸奥市川駅", access: "徒歩約35分", stadium: "プライフーズスタジアム", capacity: "5,200人", colorName: "フォレストグリーン×ブラック", primaryColor: "#008D41", secondaryColor: "#111111", manager: "倉石 圭二", slogan: "全緑 our belief ～揺るがぬ信念～" },
+        { name: "ベガルタ仙台", station: "地下鉄 泉中央駅", access: "徒歩約4分", stadium: "ユアテックスタジアム仙台", capacity: "19,694人", colorName: "ゴールデンイエロー×ブルー", primaryColor: "#F5B800", secondaryColor: "#004EA2", manager: "森山 佳郎", slogan: "BREAKTHROUGH 未来を切り開け" },
+        { name: "ブラウブリッツ秋田", station: "JR泉外旭川駅", access: "徒歩約37分", stadium: "ソユースタジアム", capacity: "20,125人", colorName: "コバルトブルー×イエロー", primaryColor: "#0054A6", secondaryColor: "#F7D117", manager: "吉田 謙", slogan: "秋田一体 〜結〜" },
+        { name: "モンテディオ山形", station: "JR天童南駅", access: "徒歩約25分", stadium: "NDソフトスタジアム山形", capacity: "21,292人", colorName: "ディープブルー×イエロー", primaryColor: "#004098", secondaryColor: "#FFE100", manager: "横内 昭展", slogan: "山形一丸" },
+        { name: "いわきFC", station: "JR湯本駅", access: "徒歩約30分", stadium: "ハワイアンズスタジアムいわき", capacity: "6,400人", colorName: "クリムゾンレッド×ネイビー", primaryColor: "#C8102E", secondaryColor: "#0B1B3D", manager: "田坂 和昭", slogan: "UNBROKEN 一浜一家。" },
+        { name: "栃木シティ", station: "JR岩舟駅", access: "徒歩約30分", stadium: "CITY FOOTBALL STATION", capacity: "5,129人", colorName: "ディープネイビー×ホワイト", primaryColor: "#0B1C3D", secondaryColor: "#FFFFFF", manager: "今矢 直城", slogan: "挑戦を、日常に。" },
+        { name: "RB大宮アルディージャ", station: "東武 大宮公園駅", access: "徒歩約10分", stadium: "NACK5スタジアム大宮", capacity: "15,600人", colorName: "ディープネイビー×オレンジ", primaryColor: "#0A1931", secondaryColor: "#F37021", manager: "ナルシス・ペラッチ・ナダル", slogan: "挑む、超える。" },
+        { name: "横浜FC", station: "地下鉄 三ツ沢上町駅", access: "徒歩約11分", stadium: "ニッパツ三ツ沢球技場", capacity: "15,454人", colorName: "ライトブルー×ホワイト", primaryColor: "#009FE3", secondaryColor: "#FFFFFF", manager: "須藤 大輔", slogan: "HAMABLUE" },
+        { name: "湘南ベルマーレ", station: "JR平塚駅", access: "徒歩約25分", stadium: "レモンガススタジアム平塚", capacity: "18,500人", colorName: "ライトグリーン×ブルー", primaryColor: "#7AB800", secondaryColor: "#005BAC", manager: "長澤 徹", slogan: "ALL IN.出し切れ。勝ち切れ。" },
+        { name: "ヴァンフォーレ甲府", station: "JR甲斐住吉駅", access: "徒歩約45分", stadium: "JIT リサイクルインク スタジアム", capacity: "17,000人", colorName: "コバルトブルー×レッド", primaryColor: "#004EA2", secondaryColor: "#D70C18", manager: "内田 一夫", slogan: "BURN AS ONE～青よ激れ～" },
+        { name: "アルビレックス新潟", station: "JR新潟駅", access: "徒歩約50分", stadium: "デンカビッグスワンスタジアム", capacity: "42,300人", colorName: "ビビッドオレンジ×ブルー", primaryColor: "#F37021", secondaryColor: "#005BAC", manager: "船越 優蔵", slogan: "ONE GOAL, ONE ALBIREX." },
+        { name: "カターレ富山", station: "JR速星駅", access: "徒歩約55分", stadium: "富山県総合運動公園陸上競技場", capacity: "25,251人", colorName: "スカイブルー×ネイビー", primaryColor: "#008FD5", secondaryColor: "#002F6C", manager: "安達 亮", slogan: "共に、その先へ" },
+        { name: "ジュビロ磐田", station: "JR御厨駅", access: "徒歩約20分", stadium: "ヤマハスタジアム (磐田)", capacity: "15,165人", colorName: "サックスブルー×ホワイト", primaryColor: "#5CA4DA", secondaryColor: "#FFFFFF", manager: "秋葉 忠宏", slogan: "繋ぐ、その先へ" },
+        { name: "藤枝MYFC", station: "JR藤枝駅", access: "徒歩約45分", stadium: "藤枝総合運動公園サッカー場", capacity: "13,000人", colorName: "ウィステリアパープル×ホワイト", primaryColor: "#6F368E", secondaryColor: "#FFFFFF", manager: "槙野 智章", slogan: "一体感 +1" },
+        { name: "徳島ヴォルティス", station: "JR鳴門駅", access: "徒歩約25分", stadium: "鳴門・大塚スポーツパーク ポカリスエットスタジアム", capacity: "20,441人", colorName: "ディープブルー×グリーン", primaryColor: "#003B8E", secondaryColor: "#009B4D", manager: "吉本 岳史", slogan: "渦を巻き起こせ" },
+        { name: "FC今治", station: "JR大西駅", access: "徒歩約75分", stadium: "アシックス里山スタジアム", capacity: "8,848人", colorName: "マリンブルー×イエロー", primaryColor: "#004EA2", secondaryColor: "#F8D300", manager: "久保山 由清", slogan: "航海を続けよう" },
+        { name: "サガン鳥栖", station: "JR鳥栖駅", access: "徒歩約3分", stadium: "駅前不動産スタジアム", capacity: "20,219人", colorName: "サックスブルー×ピンク", primaryColor: "#009FE3", secondaryColor: "#E6007E", manager: "小菊 昭雄", slogan: "ONE HEART 未来" },
+        { name: "大分トリニータ", station: "JR滝尾駅", access: "徒歩約70分", stadium: "クラサスドーム大分", capacity: "40,000人", colorName: "ロイヤルブルー×イエロー", primaryColor: "#0054A6", secondaryColor: "#F8D300", manager: "四方田 修平", slogan: "創青湧躍 ～one step forward～" },
+        { name: "テゲバジャーロ宮崎", station: "JR日向新富駅", access: "徒歩約12分", stadium: "いちご宮崎新富サッカー場", capacity: "5,375人", colorName: "ピンク×ホワイト", primaryColor: "#E6007E", secondaryColor: "#FFFFFF", manager: "大熊 裕司", slogan: "Respect" },
+
+        // J3 (20 Clubs)
+        { name: "福島ユナイテッドFC", station: "JR南福島駅", access: "徒歩約65分", stadium: "とうほう・みんなのスタジアム", capacity: "21,000人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#D70C18", secondaryColor: "#111111", manager: "寺田 周平", slogan: "繋ぐ、福島の力" },
+        { name: "栃木SC", station: "東武 西川田駅", access: "徒歩約15分", stadium: "カンセキスタジアムとちぎ", capacity: "25,244人", colorName: "ブライトイエロー×ブルー", primaryColor: "#F8E000", secondaryColor: "#005BAC", manager: "濱崎 芳己", slogan: "KEEP MOVING FORWARD" },
+        { name: "ザスパ群馬", station: "JR前橋駅", access: "徒歩約50分", stadium: "正田醤油スタジアム群馬", capacity: "17,891人", colorName: "ネイビー×イエロー", primaryColor: "#0A2240", secondaryColor: "#F7D117", manager: "依田 光正", slogan: "挑戦の先へ。 ～ともに未来を切り拓く～" },
+        { name: "SC相模原", station: "JR原当麻駅", access: "徒歩約20分", stadium: "相模原ギオンスタジアム", capacity: "15,300人", colorName: "エメラルドグリーン×ブラック", primaryColor: "#009944", secondaryColor: "#111111", manager: "シュタルフ 悠紀", slogan: "緑に染めろ" },
+        { name: "松本山雅FC", station: "JR村井駅", access: "徒歩約90分", stadium: "サンプロ アルウィン", capacity: "20,336人", colorName: "ダークグリーン×ホワイト", primaryColor: "#006837", secondaryColor: "#FFFFFF", manager: "石﨑 信弘", slogan: "One Soul サイコウ" },
+        { name: "AC長野パルセイロ", station: "JR篠ノ井駅", access: "徒歩約40分", stadium: "長野Uスタジアム", capacity: "15,515人", colorName: "オレンジ×ネイビー", primaryColor: "#F37021", secondaryColor: "#0B2545", manager: "小林 伸二", slogan: "獅子奮迅" },
+        { name: "ツエーゲン金沢", station: "IR東金沢駅", access: "徒歩約15分", stadium: "金沢ゴーゴーカレースタジアム", capacity: "10,728人", colorName: "スカーレットレッド×ブラック", primaryColor: "#C8102E", secondaryColor: "#111111", manager: "辻田 真輝", slogan: "感謝を形に" },
+        { name: "FC岐阜", station: "JR岐阜駅", access: "徒歩約50分", stadium: "岐阜メモリアルセンターヒマラヤスタジアム岐阜", capacity: "26,109人", colorName: "フォレストグリーン×ホワイト", primaryColor: "#007A33", secondaryColor: "#FFFFFF", manager: "石丸 清隆", slogan: "AimHigh" },
+        { name: "レイラック滋賀FC", station: "JR彦根駅", access: "徒歩約25分", stadium: "平和堂HATOスタジアム", capacity: "15,000人", colorName: "ロイヤルブルー×イエロー", primaryColor: "#005BAC", secondaryColor: "#F7D117", manager: "角田 誠", slogan: "湖国の挑戦、次の景色へ。" },
+        { name: "FC大阪", station: "近鉄 東花園駅", access: "徒歩約8分", stadium: "東大阪市花園ラグビー場", capacity: "27,346人", colorName: "スカイブルー×ネイビー", primaryColor: "#00A0E9", secondaryColor: "#0B2545", manager: "藪田 光教", slogan: "鍛錬" },
+        { name: "奈良クラブ", station: "近鉄 奈良駅", access: "徒歩約20分", stadium: "ロートフィールド奈良", capacity: "約30,000人", colorName: "ディープネイビー×レッド", primaryColor: "#002654", secondaryColor: "#D70C18", manager: "大黒 将志", slogan: "深化する、奈良 \"DEEPER. STRONGER. NARA.\"" },
+        { name: "ガイナーレ鳥取", station: "JR津ノ井駅", access: "徒歩約40分", stadium: "Axisバードスタジアム", capacity: "16,033人", colorName: "ライトグリーン×ネイビー", primaryColor: "#5EB32E", secondaryColor: "#0A2240", manager: "林 健太郎", slogan: "破YABURE -自らの手で-" },
+        { name: "レノファ山口FC", station: "JR大歳駅", access: "徒歩約10分", stadium: "維新みらいふスタジアム", capacity: "19,643人", colorName: "ビビッドオレンジ×ブラック", primaryColor: "#F37021", secondaryColor: "#111111", manager: "小田切 道治", slogan: "RE:RISE" },
+        { name: "カマタマーレ讃岐", station: "JR金蔵寺駅", access: "徒歩約35分", stadium: "四国化成MEGLIOスタジアム", capacity: "30,099人", colorName: "サックスブルー×ネイビー", primaryColor: "#009FE3", secondaryColor: "#0B2545", manager: "大嶽 直人", slogan: "瀬戸内の風を起こせ" },
+        { name: "愛媛FC", station: "伊予鉄 鷹ノ子駅", access: "徒歩約55分", stadium: "ニンジニアスタジアム", capacity: "21,401人", colorName: "ブライトオレンジ×ネイビー", primaryColor: "#F37021", secondaryColor: "#0A2240", manager: "大木 武", slogan: "戦覇超昇" },
+        { name: "高知ユナイテッドSC", station: "とさでん 曙町電停", access: "徒歩約80分", stadium: "GIKENスタジアム", capacity: "25,000人", colorName: "スカーレットレッド×グリーン", primaryColor: "#C8102E", secondaryColor: "#007A33", manager: "下平 隆宏", slogan: "躍進" },
+        { name: "ギラヴァンツ北九州", station: "JR小倉駅", access: "徒歩約7分", stadium: "ミクニワールドスタジアム北九州", capacity: "15,300人", colorName: "サンフラワーイエロー×レッド", primaryColor: "#F8D300", secondaryColor: "#D70C18", manager: "田中 遼太郎", slogan: "ひとつに－この北九州(まち)とともに－" },
+        { name: "ロアッソ熊本", station: "JR光の森駅", access: "徒歩約45分", stadium: "えがお健康スタジアム", capacity: "32,000人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#C8102E", secondaryColor: "#111111", manager: "片野坂 知宏", slogan: "やりきれ！だしきれ！つかみとれ！" },
+        { name: "鹿児島ユナイテッドFC", station: "市電 騎射場電停", access: "徒歩約16分", stadium: "白波スタジアム", capacity: "19,934人", colorName: "ディープネイビー×ホワイト", primaryColor: "#0A2240", secondaryColor: "#FFFFFF", manager: "村主 博正", slogan: "敬天愛人" },
+        { name: "FC琉球", station: "ゆいレール てだこ浦西駅", access: "徒歩約160分", stadium: "沖縄県総合運動公園陸上競技場", capacity: "12,270人", colorName: "ワインレッド×ゴールド", primaryColor: "#8B0029", secondaryColor: "#C9A959", manager: "平川 忠亮", slogan: "CHANGE THE GAME 変化を楽しめ。未来を創れ。" }
+      ];
+
+      // Slogan pool (60 clubs + Urawa "RED GAME")
+      const SLOGAN_POOL = CLUBS_DATA.map(function (c) {
+        return { name: c.name, slogan: c.slogan };
+      }).concat([
+        { name: "浦和レッズ", slogan: "RED GAME" }
+      ]);
+
+      /* =========================================================================
+         2. OFFICIAL MASCOTS DATA (J60 Clubs + J.LEAGUE Official = 121 Mascots)
+         ========================================================================= */
+      const MASCOTS_DATA = [
+        // J.LEAGUE Official
+        { name: "Jリーグキング", club: "Jリーグ公式" },
+        { name: "Mr.ピッチ", club: "Jリーグ公式" },
+
+        // J1
+        { name: "しかお", club: "鹿島アントラーズ" },
+        { name: "しかこ", club: "鹿島アントラーズ" },
+        { name: "アントン", club: "鹿島アントラーズ" },
+        { name: "ホーリーくん", club: "水戸ホーリーホック" },
+        { name: "レディア", club: "浦和レッズ" },
+        { name: "フレンディア", club: "浦和レッズ" },
+        { name: "シャーレくん", club: "浦和レッズ" },
+        { name: "ディアラちゃん", club: "浦和レッズ" },
+        { name: "ジェフィ", club: "ジェフユナイテッド千葉" },
+        { name: "ユニティ", club: "ジェフユナイテッド千葉" },
+        { name: "みなちゃん", club: "ジェフユナイテッド千葉" },
+        { name: "レイくん", club: "柏レイソル" },
+        { name: "東京ドロンパ", club: "FC東京" },
+        { name: "リヴェルン", club: "東京ヴェルディ" },
+        { name: "ヴェルディ君", club: "東京ヴェルディ" },
+        { name: "ゼルビー", club: "FC町田ゼルビア" },
+        { name: "ふろん太", club: "川崎フロンターレ" },
+        { name: "カブレラ", club: "川崎フロンターレ" },
+        { name: "ワルンタ", club: "川崎フロンターレ" },
+        { name: "メーカブー", club: "川崎フロンターレ" },
+        { name: "フーラン", club: "川崎フロンターレ" },
+        { name: "コムゾー", club: "川崎フロンターレ" },
+        { name: "マリノス君", club: "横浜F・マリノス" },
+        { name: "マリノスケ", club: "横浜F・マリノス" },
+        { name: "マリン", club: "横浜F・マリノス" },
+        { name: "ワルノス", club: "横浜F・マリノス" },
+        { name: "パルちゃん", club: "清水エスパルス" },
+        { name: "こパルちゃん", club: "清水エスパルス" },
+        { name: "ピカルちゃん", club: "清水エスパルス" },
+        { name: "グランパスくん", club: "名古屋グランパス" },
+        { name: "グランパコちゃん", club: "名古屋グランパス" },
+        { name: "グランパスくんJr.", club: "名古屋グランパス" },
+        { name: "グララ", club: "名古屋グランパス" },
+        { name: "グランパスポンタ", club: "名古屋グランパス" },
+        { name: "パーサくん", club: "京都サンガF.C." },
+        { name: "コトノちゃん", club: "京都サンガF.C." },
+        { name: "モフレム", club: "ガンバ大阪" },
+        { name: "ハーチモ", club: "ガンバ大阪" },
+        { name: "ガンバボーイ", club: "ガンバ大阪" },
+        { name: "ロビー", club: "セレッソ大阪" },
+        { name: "マダム・ロビーナ", club: "セレッソ大阪" },
+        { name: "モーヴィ", club: "ヴィッセル神戸" },
+        { name: "ファジ丸", club: "ファジアーノ岡山" },
+        { name: "サンチェ", club: "サンフレッチェ広島" },
+        { name: "フレッチェ", club: "サンフレッチェ広島" },
+        { name: "アビーくん", club: "アビスパ福岡" },
+        { name: "ビビーちゃん", club: "アビスパ福岡" },
+        { name: "スビーくん", club: "アビスパ福岡" },
+        { name: "ヴィヴィくん", club: "V・ファーレン長崎" },
+
+        // J2
+        { name: "ドーレくん", club: "北海道コンサドーレ札幌" },
+        { name: "ヴァン太", club: "ヴァンラーレ八戸" },
+        { name: "ベガッ太", club: "ベガルタ仙台" },
+        { name: "ルターナ", club: "ベガルタ仙台" },
+        { name: "ブラウゴン", club: "ブラウブリッツ秋田" },
+        { name: "ディーオ", club: "モンテディオ山形" },
+        { name: "モンテス", club: "モンテディオ山形" },
+        { name: "ハーマー＆ドリー", club: "いわきFC" },
+        { name: "トチモ", club: "栃木シティ" },
+        { name: "アルディ", club: "RB大宮アルディージャ" },
+        { name: "ミーヤ", club: "RB大宮アルディージャ" },
+        { name: "ブルル", club: "RB大宮アルディージャ" },
+        { name: "フリ丸", club: "横浜FC" },
+        { name: "れおっくん", club: "横浜FC" },
+        { name: "キングベルI世", club: "湘南ベルマーレ" },
+        { name: "ヴァンくん", club: "ヴァンフォーレ甲府" },
+        { name: "フォーレちゃん", club: "ヴァンフォーレ甲府" },
+        { name: "アルビくん", club: "アルビレックス新潟" },
+        { name: "スワンちゃん", club: "アルビレックス新潟" },
+        { name: "アーくん", club: "アルビレックス新潟" },
+        { name: "ルーちゃん", club: "アルビレックス新潟" },
+        { name: "ビィくん", club: "アルビレックス新潟" },
+        { name: "ライカくん", club: "カターレ富山" },
+        { name: "ジュビロくん", club: "ジュビロ磐田" },
+        { name: "ジュビィちゃん", club: "ジュビロ磐田" },
+        { name: "蹴っとばし小僧", club: "藤枝MYFC" },
+        { name: "ヴォルタくん", club: "徳島ヴォルティス" },
+        { name: "ティスちゃん", club: "徳島ヴォルティス" },
+        { name: "セイルン", club: "FC今治" },
+        { name: "ウィントス", club: "サガン鳥栖" },
+        { name: "とっとちゃん", club: "サガン鳥栖" },
+        { name: "ニータン", club: "大分トリニータ" },
+        { name: "リッジー", club: "大分トリニータ" },
+        { name: "ジャーロくん", club: "テゲバジャーロ宮崎" },
+
+        // J3
+        { name: "福嶋火之助", club: "福島ユナイテッドFC" },
+        { name: "家臣赤兵衛", club: "福島ユナイテッドFC" },
+        { name: "虎百", club: "福島ユナイテッドFC" },
+        { name: "トッキー", club: "栃木SC" },
+        { name: "湯友", club: "ザスパ群馬" },
+        { name: "ザスパンダ", club: "ザスパ群馬" },
+        { name: "ガミティ", club: "SC相模原" },
+        { name: "ガンズくん", club: "松本山雅FC" },
+        { name: "ライオー", club: "AC長野パルセイロ" },
+        { name: "パルル", club: "AC長野パルセイロ" },
+        { name: "ライト", club: "AC長野パルセイロ" },
+        { name: "パルパパ博士", club: "AC長野パルセイロ" },
+        { name: "ゲンゾー", club: "ツエーゲン金沢" },
+        { name: "ナンシー", club: "ツエーゲン金沢" },
+        { name: "ヤサガラス", club: "ツエーゲン金沢" },
+        { name: "ゲンゾイヤー", club: "ツエーゲン金沢" },
+        { name: "ギッフィー", club: "FC岐阜" },
+        { name: "ミナモ", club: "FC岐阜" },
+        { name: "う〜まくん", club: "レイラック滋賀FC" },
+        { name: "えふしくん", club: "FC大阪" },
+        { name: "ガーディアン・ティグル", club: "FC大阪" },
+        { name: "リーナ", club: "FC大阪" },
+        { name: "シューカくん", club: "奈良クラブ" },
+        { name: "強小戦士ガイナマン", club: "ガイナーレ鳥取" },
+        { name: "レノ丸", club: "レノファ山口FC" },
+        { name: "さぬぴー", club: "カマタマーレ讃岐" },
+        { name: "オ〜レくん", club: "愛媛FC" },
+        { name: "たま媛ちゃん", club: "愛媛FC" },
+        { name: "伊予柑太", club: "愛媛FC" },
+        { name: "一平くん", club: "愛媛FC" },
+        { name: "金太", club: "愛媛FC" },
+        { name: "カツオー", club: "高知ユナイテッドSC" },
+        { name: "ギラン", club: "ギラヴァンツ北九州" },
+        { name: "ロアッソくん", club: "ロアッソ熊本" },
+        { name: "ゆないくー", club: "鹿児島ユナイテッドFC" },
+        { name: "ジンベーニョ", club: "FC琉球" }
+      ];
+
+      /* =========================================================================
+         3. LOOSE & FUNNY FICTIONAL TEAM NAME GENERATOR (86 Fixed + 20% Dynamic)
+         ========================================================================= */
+      const FUNNY_TEAM_NAMES = [
+        "FC終電ダッシュ", "レアル・マンション管理組合", "アトレティコ・再配達", "SC風呂キャンセル", "レアル・CC全員返信",
+        "FC唐揚げレモン", "ACWi-Fi微弱", "ユナイテッド・二度寝", "SCスマホ充電3%", "FCレジ袋有料",
+        "FCコンビニコーヒーSサイズ", "アトレティコ・有給消化", "SC傘パクられ", "FC既読スルー", "レアル・割り勘端数",
+        "ACイヤホン片方行方不明", "SCポテチのりしお", "FC洗濯物取り込み", "ブラウブリッツ・筋肉痛", "SCエレベーター閉連打",
+        "FCカレーの福神漬け", "アトレティコ・明日から本気", "レアル・ポイント有効期限", "FCチャーハン大盛り", "SC布団から出られない",
+        "ACメモ帳のパスワード", "FCスーパー半額シール", "レアル・徒歩5分は嘘", "SC金曜日の解放感", "FC日曜日のサザエさん",
+        "アトレティコ・満員電車", "SCカフェラテ氷少なめ", "FCエアコン26度", "レアル・会議が長い", "AC充電ケーブル断線",
+        "SCラーメン替え玉", "FCおでんの大根", "レアル・ゴミ出し曜日ミス", "SC自動ドア反応しない", "FC観葉植物枯らし",
+        "アトレティコ・筋肉痛は2日後", "SCスマホ顔面落下", "FCとりあえず生", "レアル・締め切り5分前", "AC改札で残高不足",
+        "SC歯磨き粉の最後", "FC目覚ましスヌーズ5回", "レアル・録画消化できない", "SCコンビニ新商品", "FC靴下片方消滅",
+        "アトレティコ・昼寝3時間", "SCレジ列選びミス", "FCおにぎり海苔パリパリ", "レアル・段ボール解体待ち", "ACパスワード大文字必須",
+        "SC雨の日の低気圧", "FC冷蔵庫の賞味期限", "レアル・宅配ボックス満杯", "SC会議中ミュート忘れ", "FC焼き鳥は塩派",
+        "アトレティコ・散歩で筋肉痛", "SC電子レンジあと10秒", "FCスマホ画面バキバキ", "レアル・傘立てのビニール傘", "ACハンガー足りない",
+        "SCシャンプー詰め替え", "FC目玉焼きは醤油派", "レアル・休日の昼過ぎ起床", "SCカフェで電源確保", "FCアウェイ遠征費破産",
+        "アトレティコ・スタグル全制覇", "SC後半アディショナルタイム", "FCゴール裏の筋肉痛", "レアル・チャント頭から離れない", "AC雨天カッパ観戦",
+        "SC指定席の端っこ", "FC現地観戦勝率0%", "レアル・移籍情報リロード", "SC新ユニフォーム即買い", "FCキックオフ5分前到着",
+        "アトレティコ・帰り道の大渋滞", "SCビジター席の洗礼", "FCスタジアムWi-Fi圏外", "レアル・ハーフタイムトイレ行列", "SC勝ち点3の祝杯",
+        "FC来季こそ昇格"
+      ];
+
+      const DYNAMIC_PREFIXES = [
+        "FC", "AC", "SC", "レアル・", "アトレティコ・", "ユナイテッド・",
+        "アルビレックス", "モンテディオ", "ブラウブリッツ", "ヴァンラーレ"
+      ];
+
+      const DYNAMIC_WORDS = [
+        "残業キャンセル", "二度寝", "再配達", "ポイント失効", "終電ギリギリ", "替え玉無料",
+        "半額弁当", "低気圧", "既読放置", "電源カフェ", "割り勘", "有給申請",
+        "スタグル難民", "雨天決行", "早起き失敗", "筋肉痛", "ゴミ出し", "充電切れ",
+        "Wi-Fi難民", "塩派", "醤油派", "大盛り無料"
+      ];
+
+      let teamNameQueue = [];
+      let lastTeamName = "";
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      function generateDynamicTeamName() {
+        return pickRandom(DYNAMIC_PREFIXES) + pickRandom(DYNAMIC_WORDS);
+      }
+
+      function generateRandomTeamName() {
+        // ~20% dynamic loose team name
+        if (Math.random() < 0.2) {
+          let candidate = generateDynamicTeamName();
+          if (candidate === lastTeamName) {
+            candidate = generateDynamicTeamName();
+          }
+          lastTeamName = candidate;
+          return candidate;
+        }
+
+        // ~80% curated loose team names (shuffle queue to prevent repeats)
+        if (teamNameQueue.length === 0) {
+          teamNameQueue = shuffle(FUNNY_TEAM_NAMES);
+          if (teamNameQueue.length > 1 && teamNameQueue[teamNameQueue.length - 1] === lastTeamName) {
+            const swapIndex = Math.floor(Math.random() * (teamNameQueue.length - 1));
+            const temp = teamNameQueue[teamNameQueue.length - 1];
+            teamNameQueue[teamNameQueue.length - 1] = teamNameQueue[swapIndex];
+            teamNameQueue[swapIndex] = temp;
+          }
+        }
+        const picked = teamNameQueue.pop();
+        lastTeamName = picked;
+        return picked;
+      }
+
+      /* =========================================================================
+         4. STATE & REEL DEFINITIONS
+         ========================================================================= */
+      const REEL_DEFS = [
+        { key: "station",  label: "最寄り駅" },
+        { key: "access",   label: "スタジアムまで" },
+        { key: "stadium",  label: "スタジアム名" },
+        { key: "capacity", label: "収容人数" },
+        { key: "color",    label: "チームカラー" },
+        { key: "manager",  label: "監督" },
+        { key: "slogan",   label: "チームスローガン" },
+        { key: "mascot",   label: "マスコット" }
+      ];
+
+      const state = {
+        teamName: "",
+        showOrigin: false,
+        isSpinning: false,
+        reels: {
+          station: null,
+          access: null,
+          stadium: null,
+          capacity: null,
+          color: null,
+          manager: null,
+          slogan: null,
+          mascot: null
+        }
+      };
+
+      const dom = {};
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!dom.toast) return;
+        dom.toast.textContent = msg;
+        dom.toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          dom.toast.classList.remove("visible");
+        }, 2200);
+      }
+
+      function rollAllReelsData() {
+        return {
+          station: pickRandom(CLUBS_DATA),
+          access: pickRandom(CLUBS_DATA),
+          stadium: pickRandom(CLUBS_DATA),
+          capacity: pickRandom(CLUBS_DATA),
+          color: pickRandom(CLUBS_DATA),
+          manager: pickRandom(CLUBS_DATA),
+          slogan: pickRandom(SLOGAN_POOL),
+          mascot: pickRandom(MASCOTS_DATA)
+        };
+      }
+
+      function getReelDisplay(key, item) {
+        if (!item) return { value: "-", origin: "", isColor: false };
+        switch (key) {
+          case "station":
+            return { value: item.station, origin: item.name, isColor: false };
+          case "access":
+            return { value: item.access, origin: item.name, isColor: false };
+          case "stadium":
+            return { value: item.stadium, origin: item.name, isColor: false };
+          case "capacity":
+            return { value: item.capacity, origin: item.name, isColor: false };
+          case "color":
+            return {
+              value: item.colorName,
+              origin: item.name,
+              isColor: true,
+              primaryColor: item.primaryColor,
+              secondaryColor: item.secondaryColor
+            };
+          case "manager":
+            return { value: item.manager, origin: item.name, isColor: false };
+          case "slogan":
+            return { value: item.slogan, origin: item.name, isColor: false };
+          case "mascot":
+            return { value: item.name, origin: item.club, isColor: false };
+          default:
+            return { value: "-", origin: "", isColor: false };
+        }
+      }
+
+      /* =========================================================================
+         5. DOM RENDERING FOR REELS
+         ========================================================================= */
+      function buildReelsDOM() {
+        if (!dom.reelsGrid) return;
+        dom.reelsGrid.innerHTML = "";
+        REEL_DEFS.forEach(function (def) {
+          const card = document.createElement("div");
+          card.className = "reel-card";
+          card.id = "reel-" + def.key;
+
+          const label = document.createElement("div");
+          label.className = "reel-label";
+          label.textContent = def.label;
+
+          const valueWrap = document.createElement("div");
+          valueWrap.className = "reel-value-wrap";
+
+          const chips = document.createElement("span");
+          chips.className = "color-chips";
+          chips.id = "chips-" + def.key;
+          chips.style.display = "none";
+
+          const val = document.createElement("div");
+          val.className = "reel-value";
+          val.id = "val-" + def.key;
+          val.textContent = "-";
+
+          valueWrap.appendChild(chips);
+          valueWrap.appendChild(val);
+
+          const origin = document.createElement("div");
+          origin.className = "reel-origin";
+          origin.id = "origin-" + def.key;
+
+          card.appendChild(label);
+          card.appendChild(valueWrap);
+          card.appendChild(origin);
+          dom.reelsGrid.appendChild(card);
+        });
+      }
+
+      function updateSingleReelDOM(key, item) {
+        const info = getReelDisplay(key, item);
+        const valEl = document.getElementById("val-" + key);
+        const originEl = document.getElementById("origin-" + key);
+        const chipsEl = document.getElementById("chips-" + key);
+
+        if (valEl) valEl.textContent = info.value;
+        if (originEl) originEl.textContent = "出典: " + info.origin;
+
+        if (chipsEl) {
+          if (info.isColor) {
+            chipsEl.style.display = "inline-flex";
+            chipsEl.innerHTML = "";
+            const dot1 = document.createElement("span");
+            dot1.className = "color-dot";
+            dot1.style.backgroundColor = info.primaryColor;
+            const dot2 = document.createElement("span");
+            dot2.className = "color-dot";
+            dot2.style.backgroundColor = info.secondaryColor;
+            chipsEl.appendChild(dot1);
+            chipsEl.appendChild(dot2);
+          } else {
+            chipsEl.style.display = "none";
+          }
+        }
+      }
+
+      function renderAllReelsDOM() {
+        REEL_DEFS.forEach(function (def) {
+          updateSingleReelDOM(def.key, state.reels[def.key]);
+        });
+        if (dom.reelsGrid) {
+          dom.reelsGrid.classList.toggle("show-origin", state.showOrigin);
+        }
+      }
+
+      /* =========================================================================
+         6. SLOT SPIN ANIMATION (Sequential Stop)
+         ========================================================================= */
+      function spinSlot() {
+        if (state.isSpinning) return;
+        state.isSpinning = true;
+        if (dom.spinBtn) {
+          dom.spinBtn.disabled = true;
+          dom.spinBtn.textContent = "スロット回転中...";
+        }
+
+        const finalResult = rollAllReelsData();
+        const locked = {};
+        REEL_DEFS.forEach(function (def) {
+          locked[def.key] = false;
+          const cardEl = document.getElementById("reel-" + def.key);
+          if (cardEl) {
+            cardEl.classList.remove("locked-pop");
+            cardEl.classList.add("spinning");
+          }
+        });
+
+        const tickInterval = setInterval(function () {
+          REEL_DEFS.forEach(function (def) {
+            if (!locked[def.key]) {
+              let dummyItem;
+              if (def.key === "slogan") {
+                dummyItem = pickRandom(SLOGAN_POOL);
+              } else if (def.key === "mascot") {
+                dummyItem = pickRandom(MASCOTS_DATA);
+              } else {
+                dummyItem = pickRandom(CLUBS_DATA);
+              }
+              updateSingleReelDOM(def.key, dummyItem);
+            }
+          });
+        }, 55);
+
+        REEL_DEFS.forEach(function (def, index) {
+          const stopDelay = 340 + index * 130;
+          setTimeout(function () {
+            locked[def.key] = true;
+            state.reels[def.key] = finalResult[def.key];
+            updateSingleReelDOM(def.key, finalResult[def.key]);
+
+            const cardEl = document.getElementById("reel-" + def.key);
+            if (cardEl) {
+              cardEl.classList.remove("spinning");
+              cardEl.classList.add("locked-pop");
+            }
+
+            if (index === REEL_DEFS.length - 1) {
+              clearInterval(tickInterval);
+              state.isSpinning = false;
+              if (dom.spinBtn) {
+                dom.spinBtn.disabled = false;
+                dom.spinBtn.textContent = "🎰 スロットを回す";
+              }
+              renderCardImage();
+            }
+          }, stopDelay);
+        });
+      }
+
+      /* =========================================================================
+         7. CANVAS CARD RENDERER (1200 x 900)
+         ========================================================================= */
+      function hexToRgb(hex) {
+        const clean = String(hex || "#111827").replace("#", "");
+        const full = clean.length === 3
+          ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2]
+          : clean;
+        const num = parseInt(full, 16);
+        if (isNaN(num)) return { r: 17, g: 24, b: 39 };
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function getContrastTextColor(hex) {
+        const rgb = hexToRgb(hex);
+        const luminance = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+        return luminance > 0.62 ? "#0F172A" : "#FFFFFF";
+      }
+
+      function rgbaFromHex(hex, alpha) {
+        const rgb = hexToRgb(hex);
+        return "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + alpha + ")";
+      }
+
+      function drawRoundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function fillRoundRect(ctx, x, y, w, h, r, fillStyle) {
+        drawRoundRectPath(ctx, x, y, w, h, r);
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+
+      function strokeRoundRect(ctx, x, y, w, h, r, strokeStyle, lineWidth) {
+        drawRoundRectPath(ctx, x, y, w, h, r);
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth || 1;
+        ctx.stroke();
+      }
+
+      function fitFontSize(ctx, text, maxWidth, startSize, minSize, weight) {
+        let size = startSize;
+        while (size > minSize) {
+          ctx.font = weight + " " + size + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+          if (ctx.measureText(text).width <= maxWidth) break;
+          size -= 1;
+        }
+        return size;
+      }
+
+      function drawWrappedValue(ctx, text, x, centerY, maxWidth, startSize, showOrigin) {
+        const str = String(text || "-");
+        const singleSize = fitFontSize(ctx, str, maxWidth, startSize, 20, "900");
+        ctx.font = "900 " + singleSize + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+        if (ctx.measureText(str).width <= maxWidth) {
+          ctx.fillText(str, x, centerY);
+          return;
+        }
+
+        const wrapSize = showOrigin ? 18 : 20;
+        const maxLines = showOrigin ? 2 : 3;
+        ctx.font = "900 " + wrapSize + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+
+        const chars = Array.from(str);
+        const lines = [];
+        let current = "";
+
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ctx.measureText(current + ch).width <= maxWidth) {
+            current += ch;
+          } else {
+            lines.push(current);
+            current = ch;
+            if (lines.length === maxLines - 1) {
+              let rest = current + chars.slice(i + 1).join("");
+              if (ctx.measureText(rest).width > maxWidth) {
+                while (rest.length > 1 && ctx.measureText(rest + "…").width > maxWidth) {
+                  rest = rest.slice(0, -1);
+                }
+                rest += "…";
+              }
+              lines.push(rest);
+              current = "";
+              break;
+            }
+          }
+        }
+        if (current) lines.push(current);
+
+        const lineHeight = wrapSize + 5;
+        const startY = centerY - ((lines.length - 1) * lineHeight) / 2;
+        for (let i = 0; i < lines.length; i++) {
+          ctx.fillText(lines[i], x, startY + i * lineHeight);
+        }
+      }
+
+      function drawShieldEmblem(ctx, cx, cy, size, primary, secondary) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - size * 0.52);
+        ctx.lineTo(cx + size * 0.44, cy - size * 0.34);
+        ctx.lineTo(cx + size * 0.38, cy + size * 0.14);
+        ctx.quadraticCurveTo(cx + size * 0.28, cy + size * 0.42, cx, cy + size * 0.54);
+        ctx.quadraticCurveTo(cx - size * 0.28, cy + size * 0.42, cx - size * 0.38, cy + size * 0.14);
+        ctx.lineTo(cx - size * 0.44, cy - size * 0.34);
+        ctx.closePath();
+
+        ctx.fillStyle = primary;
+        ctx.fill();
+        ctx.clip();
+
+        // Diagonal secondary stripe
+        ctx.fillStyle = secondary;
+        ctx.beginPath();
+        ctx.moveTo(cx - size * 0.6, cy + size * 0.18);
+        ctx.lineTo(cx + size * 0.6, cy - size * 0.36);
+        ctx.lineTo(cx + size * 0.6, cy - size * 0.08);
+        ctx.lineTo(cx - size * 0.6, cy + size * 0.46);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle inner highlight
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.fillRect(cx - size * 0.5, cy - size * 0.6, size * 0.5, size * 1.2);
+        ctx.restore();
+
+        // Shield border
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - size * 0.52);
+        ctx.lineTo(cx + size * 0.44, cy - size * 0.34);
+        ctx.lineTo(cx + size * 0.38, cy + size * 0.14);
+        ctx.quadraticCurveTo(cx + size * 0.28, cy + size * 0.42, cx, cy + size * 0.54);
+        ctx.quadraticCurveTo(cx - size * 0.28, cy + size * 0.42, cx - size * 0.38, cy + size * 0.14);
+        ctx.lineTo(cx - size * 0.44, cy - size * 0.34);
+        ctx.closePath();
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderCardImage() {
+        try {
+          const canvas = dom.cardCanvas;
+          if (!canvas || !state.reels.color) return;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          const W = 1200;
+          const H = 900;
+          const colorClub = state.reels.color;
+          const primary = colorClub.primaryColor;
+          const secondary = colorClub.secondaryColor;
+          const headerTextColor = getContrastTextColor(primary);
+          const teamTitle = (state.teamName || "").trim() || "マイクラブFC";
+
+          // 1. Base Light Background + Subtle Geometric Accent
+          ctx.fillStyle = "#F8FAFC";
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.save();
+          ctx.fillStyle = rgbaFromHex(primary, 0.06);
+          ctx.beginPath();
+          ctx.moveTo(W * 0.62, 0);
+          ctx.lineTo(W, 0);
+          ctx.lineTo(W, H);
+          ctx.lineTo(W * 0.42, H);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = rgbaFromHex(secondary, 0.08);
+          ctx.beginPath();
+          ctx.moveTo(W * 0.78, 0);
+          ctx.lineTo(W, 0);
+          ctx.lineTo(W, H * 0.65);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Outer Card Frame
+          fillRoundRect(ctx, 28, 28, W - 56, H - 56, 26, "#FFFFFF");
+          strokeRoundRect(ctx, 28, 28, W - 56, H - 56, 26, "#E2E8F0", 2);
+
+          // 2. Header Banner
+          const headerX = 48;
+          const headerY = 48;
+          const headerW = W - 96;
+          const headerH = 186;
+
+          ctx.save();
+          drawRoundRectPath(ctx, headerX, headerY, headerW, headerH, 20);
+          ctx.clip();
+
+          ctx.fillStyle = primary;
+          ctx.fillRect(headerX, headerY, headerW, headerH);
+
+          // Diagonal geometric accents inside header
+          ctx.fillStyle = rgbaFromHex(secondary, 0.28);
+          ctx.beginPath();
+          ctx.moveTo(headerX + headerW - 320, headerY);
+          ctx.lineTo(headerX + headerW, headerY);
+          ctx.lineTo(headerX + headerW, headerY + headerH);
+          ctx.lineTo(headerX + headerW - 420, headerY + headerH);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = secondary;
+          ctx.fillRect(headerX, headerY + headerH - 12, headerW, 12);
+          ctx.restore();
+
+          // Emblem on left of header
+          drawShieldEmblem(ctx, headerX + 78, headerY + 88, 96, primary, secondary);
+
+          // Header Badge & Team Name
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = headerTextColor === "#FFFFFF" ? "rgba(255,255,255,0.85)" : "rgba(15,23,42,0.75)";
+          ctx.font = "800 18px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+          ctx.fillText("Jリーグ  オリジナルクラブを作ろう", headerX + 150, headerY + 52);
+
+          const titleMaxW = headerW - 190;
+          const titleSize = fitFontSize(ctx, teamTitle, titleMaxW, 48, 26, "900");
+          ctx.fillStyle = headerTextColor;
+          ctx.font = "900 " + titleSize + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+          ctx.fillText(teamTitle, headerX + 150, headerY + 112);
+
+          // 3. 8-Item Grid (2 Columns x 4 Rows)
+          const gridX = 48;
+          const gridY = 256;
+          const gapX = 20;
+          const gapY = 16;
+          const cardW = (W - 96 - gapX) / 2;
+          const cardH = 132;
+
+          REEL_DEFS.forEach(function (def, idx) {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const cx = gridX + col * (cardW + gapX);
+            const cy = gridY + row * (cardH + gapY);
+            const info = getReelDisplay(def.key, state.reels[def.key]);
+
+            fillRoundRect(ctx, cx, cy, cardW, cardH, 16, "#F8FAFC");
+            strokeRoundRect(ctx, cx, cy, cardW, cardH, 16, "#E2E8F0", 1.5);
+
+            // Left color accent bar
+            fillRoundRect(ctx, cx + 12, cy + 16, 6, cardH - 32, 3, primary);
+
+            // Label
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#64748B";
+            ctx.font = "800 16px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+            ctx.fillText(def.label, cx + 32, cy + 28);
+
+            // Value
+            let textStartX = cx + 32;
+            let valueMaxW = cardW - 50;
+            const valueCenterY = state.showOrigin ? cy + 68 : cy + 78;
+
+            if (info.isColor) {
+              // Draw 2 color dots
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(cx + 42, valueCenterY, 11, 0, Math.PI * 2);
+              ctx.fillStyle = info.primaryColor;
+              ctx.fill();
+              ctx.strokeStyle = "rgba(15,23,42,0.22)";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.arc(cx + 60, valueCenterY, 11, 0, Math.PI * 2);
+              ctx.fillStyle = info.secondaryColor;
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+
+              textStartX = cx + 82;
+              valueMaxW = cardW - 100;
+            }
+
+            ctx.fillStyle = "#0F172A";
+            drawWrappedValue(ctx, info.value, textStartX, valueCenterY, valueMaxW, 25, state.showOrigin);
+
+            // Origin (only if toggle is ON)
+            if (state.showOrigin) {
+              ctx.fillStyle = "#64748B";
+              ctx.font = "700 14px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+              ctx.fillText("出典: " + info.origin, cx + 32, cy + 111);
+            }
+          });
+
+          // 4. Footer Hashtags
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#64748B";
+          ctx.font = "700 16px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+          ctx.fillText("#Jリーグオリジナルクラブを作ろう #Jリーグ60クラブスロット", W - 52, H - 46);
+
+          // Update <img> preview
+          if (dom.cardPreviewImg) {
+            dom.cardPreviewImg.src = canvas.toDataURL("image/png");
+          }
+        } catch (err) {
+          console.error("Card render error:", err);
+        }
+      }
+
+      /* =========================================================================
+         8. SAVE PNG & X SHARE
+         ========================================================================= */
+      function saveCardPng() {
+        try {
+          if (!dom.cardCanvas) return;
+          const dataUrl = dom.cardCanvas.toDataURL("image/png");
+          const link = document.createElement("a");
+          const safeName = (state.teamName || "myclub").replace(/[\\/:*?"<>|\s]/g, "_");
+          link.download = safeName + "_jleague_slot.png";
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast("PNG画像を保存しました");
+        } catch (err) {
+          console.error("Save PNG error:", err);
+          showToast("保存に失敗しました。画像を長押しして保存してください");
+        }
+      }
+
+      function shareToX() {
+        try {
+          const team = (state.teamName || "").trim() || "マイクラブFC";
+          const r = state.reels;
+          const lines = [
+            "【" + team + "】誕生!",
+            "・最寄り駅: " + r.station.station + " (" + r.access.access + ")",
+            "・スタジアム: " + r.stadium.stadium + " (" + r.capacity.capacity + ")",
+            "・カラー: " + r.color.colorName,
+            "・監督: " + r.manager.manager,
+            "・スローガン: " + r.slogan.slogan,
+            "・マスコット: " + r.mascot.name,
+            "",
+            "#Jリーグオリジナルクラブを作ろう #Jリーグ60クラブスロット"
+          ];
+          const params = ["text=" + encodeURIComponent(lines.join("\n"))];
+          if (
+            window.location &&
+            /^https?:$/.test(window.location.protocol) &&
+            !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+          ) {
+            const publicUrl = window.location.origin + window.location.pathname;
+            params.push("url=" + encodeURIComponent(publicUrl));
+          }
+          const url = "https://twitter.com/intent/tweet?" + params.join("&");
+          window.open(url, "_blank", "noopener,noreferrer");
+        } catch (err) {
+          console.error("Share error:", err);
+        }
+      }
+
+      /* =========================================================================
+         9. INITIALIZATION
+         ========================================================================= */
+      function init() {
+        dom.teamNameInput = document.getElementById("teamNameInput");
+        dom.randomNameBtn = document.getElementById("randomNameBtn");
+        dom.spinBtn = document.getElementById("spinBtn");
+        dom.originToggle = document.getElementById("originToggle");
+        dom.reelsGrid = document.getElementById("reelsGrid");
+        dom.cardPreviewImg = document.getElementById("cardPreviewImg");
+        dom.cardCanvas = document.getElementById("cardCanvas");
+        dom.saveBtn = document.getElementById("saveBtn");
+        dom.shareBtn = document.getElementById("shareBtn");
+        dom.toast = document.getElementById("toast");
+
+        buildReelsDOM();
+
+        // Set initial random team name & slot result
+        state.teamName = generateRandomTeamName();
+        if (dom.teamNameInput) {
+          dom.teamNameInput.value = state.teamName;
+        }
+        state.reels = rollAllReelsData();
+        renderAllReelsDOM();
+        renderCardImage();
+
+        // Event Listeners
+        if (dom.teamNameInput) {
+          dom.teamNameInput.addEventListener("input", function (e) {
+            state.teamName = e.target.value;
+            renderCardImage();
+          });
+        }
+
+        if (dom.randomNameBtn) {
+          dom.randomNameBtn.addEventListener("click", function () {
+            state.teamName = generateRandomTeamName();
+            if (dom.teamNameInput) {
+              dom.teamNameInput.value = state.teamName;
+            }
+            renderCardImage();
+          });
+        }
+
+        if (dom.spinBtn) {
+          dom.spinBtn.addEventListener("click", spinSlot);
+        }
+
+        if (dom.originToggle) {
+          dom.originToggle.checked = false;
+          dom.originToggle.addEventListener("change", function (e) {
+            state.showOrigin = Boolean(e.target.checked);
+            renderAllReelsDOM();
+            renderCardImage();
+          });
+        }
+
+        if (dom.saveBtn) {
+          dom.saveBtn.addEventListener("click", saveCardPng);
+        }
+
+        if (dom.shareBtn) {
+          dom.shareBtn.addEventListener("click", shareToX);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
