@@ -144,7 +144,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       border: none;
       border-radius: 10px;
       font-family: inherit;
@@ -177,6 +177,22 @@
     }
 
     .btn-random:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-emblem {
+      height: 30px;
+      padding: 0 11px;
+      font-size: 0.76rem;
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-emblem:hover:not(:disabled) {
       background: #e2e8f0;
     }
 
@@ -508,6 +524,12 @@
       background: #27272a;
     }
 
+    .x-logo-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -570,8 +592,8 @@
       <div class="section-header">
         <h2 class="section-title">スロット結果 (8項目)</h2>
         <div class="toggle-inline">
-          <span class="toggle-label-text">出典チーム名</span>
-          <label class="switch" aria-label="出典チーム名を表示">
+          <span class="toggle-label-text">チーム名表示</span>
+          <label class="switch" aria-label="チーム名を表示">
             <input id="originToggle" type="checkbox" />
             <span class="slider"></span>
           </label>
@@ -582,14 +604,22 @@
 
     <!-- Card Preview & Share -->
     <section class="panel" aria-label="クラブ紹介カード">
-      <h2 class="section-title section-title-standalone">マイクラブ紹介カード</h2>
+      <div class="section-header">
+        <h2 class="section-title">マイクラブ紹介カード</h2>
+        <button id="emblemBtn" class="btn btn-emblem" type="button">🛡️ エンブレム変更</button>
+      </div>
       <div class="preview-wrap">
         <img id="cardPreviewImg" class="preview-img" alt="生成されたマイクラブ紹介カード" />
       </div>
       <p class="preview-hint">スマホの方は画像を長押しして保存することもできます</p>
       <div class="action-row">
         <button id="saveBtn" class="btn btn-save" type="button">📥 画像を保存 (PNG)</button>
-        <button id="shareBtn" class="btn btn-x" type="button">𝕏 Xでシェア</button>
+        <button id="shareBtn" class="btn btn-x" type="button" aria-label="Xでシェア">
+          <svg class="x-logo-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          <span>シェア</span>
+        </button>
       </div>
     </section>
   </div>
@@ -916,6 +946,7 @@
         teamName: "",
         showOrigin: false,
         isSpinning: false,
+        emblem: null,
         reels: {
           station: null,
           access: null,
@@ -927,6 +958,63 @@
           mascot: null
         }
       };
+
+      /* =========================================================================
+         4.5. EMBLEM VARIATIONS (8 Shapes x 10 Patterns x 10 Motifs = 800 Combos)
+         ========================================================================= */
+      const EMBLEM_SHAPES = [
+        "shield",
+        "circle",
+        "diamond",
+        "hexagon",
+        "oval",
+        "pennant",
+        "crownShield",
+        "octagon"
+      ];
+
+      const EMBLEM_PATTERNS = [
+        "vStripes",
+        "hStripes",
+        "sash",
+        "half",
+        "quarter",
+        "chevron",
+        "cross",
+        "sunburst",
+        "checker",
+        "centerBand"
+      ];
+
+      const EMBLEM_MOTIFS = [
+        "ball",
+        "star",
+        "threeStars",
+        "crown",
+        "monogram",
+        "wings",
+        "bolt",
+        "sun",
+        "mountain",
+        "wave"
+      ];
+
+      function rollEmblem(prev) {
+        let shape = pickRandom(EMBLEM_SHAPES);
+        // Ensure shape visibly changes when manually re-rolling
+        if (prev && EMBLEM_SHAPES.length > 1) {
+          let guard = 0;
+          while (shape === prev.shape && guard < 10) {
+            shape = pickRandom(EMBLEM_SHAPES);
+            guard++;
+          }
+        }
+        return {
+          shape: shape,
+          pattern: pickRandom(EMBLEM_PATTERNS),
+          motif: pickRandom(EMBLEM_MOTIFS)
+        };
+      }
 
       const dom = {};
       let toastTimer = null;
@@ -1033,398 +1121,669 @@
         const chipsEl = document.getElementById("chips-" + key);
 
         if (valEl) valEl.textContent = info.value;
-        if (originEl) originEl.textContent = "出典: " + info.origin;
+        if (originEl) originEl.textContent = info.origin;
 
         if (chipsEl) {
           if (info.isColor) {
             chipsEl.style.display = "inline-flex";
-            chipsEl.innerHTML = "";
-            const dot1 = document.createElement("span");
-            dot1.className = "color-dot";
-            dot1.style.backgroundColor = info.primaryColor;
-            const dot2 = document.createElement("span");
-            dot2.className = "color-dot";
-            dot2.style.backgroundColor = info.secondaryColor;
-            chipsEl.appendChild(dot1);
-            chipsEl.appendChild(dot2);
+            chipsEl.innerHTML =
+              '<span class="color-dot" style="background:' + info.primaryColor + '"></span>' +
+              '<span class="color-dot" style="background:' + info.secondaryColor + '"></span>';
           } else {
             chipsEl.style.display = "none";
+            chipsEl.innerHTML = "";
           }
         }
       }
 
       function renderAllReelsDOM() {
-        REEL_DEFS.forEach(function (def) {
-          updateSingleReelDOM(def.key, state.reels[def.key]);
-        });
         if (dom.reelsGrid) {
           dom.reelsGrid.classList.toggle("show-origin", state.showOrigin);
         }
+        REEL_DEFS.forEach(function (def) {
+          updateSingleReelDOM(def.key, state.reels[def.key]);
+        });
       }
 
       /* =========================================================================
-         6. SLOT SPIN ANIMATION (Sequential Stop)
+         6. SLOT SPIN ANIMATION
          ========================================================================= */
+      function setControlsDisabled(disabled) {
+        if (dom.spinBtn) dom.spinBtn.disabled = disabled;
+        if (dom.randomNameBtn) dom.randomNameBtn.disabled = disabled;
+        if (dom.emblemBtn) dom.emblemBtn.disabled = disabled;
+        if (dom.saveBtn) dom.saveBtn.disabled = disabled;
+        if (dom.shareBtn) dom.shareBtn.disabled = disabled;
+      }
+
       function spinSlot() {
         if (state.isSpinning) return;
         state.isSpinning = true;
-        if (dom.spinBtn) {
-          dom.spinBtn.disabled = true;
-          dom.spinBtn.textContent = "スロット回転中...";
-        }
+        setControlsDisabled(true);
 
-        const finalResult = rollAllReelsData();
-        const locked = {};
-        REEL_DEFS.forEach(function (def) {
-          locked[def.key] = false;
+        const finalReels = rollAllReelsData();
+        const stopDelays = [380, 520, 660, 800, 940, 1080, 1220, 1380];
+        const intervals = [];
+
+        REEL_DEFS.forEach(function (def, index) {
           const cardEl = document.getElementById("reel-" + def.key);
           if (cardEl) {
             cardEl.classList.remove("locked-pop");
             cardEl.classList.add("spinning");
           }
-        });
 
-        const tickInterval = setInterval(function () {
-          REEL_DEFS.forEach(function (def) {
-            if (!locked[def.key]) {
-              let dummyItem;
-              if (def.key === "slogan") {
-                dummyItem = pickRandom(SLOGAN_POOL);
-              } else if (def.key === "mascot") {
-                dummyItem = pickRandom(MASCOTS_DATA);
-              } else {
-                dummyItem = pickRandom(CLUBS_DATA);
-              }
-              updateSingleReelDOM(def.key, dummyItem);
-            }
-          });
-        }, 55);
+          const iv = setInterval(function () {
+            const tempItem =
+              def.key === "mascot"
+                ? pickRandom(MASCOTS_DATA)
+                : def.key === "slogan"
+                  ? pickRandom(SLOGAN_POOL)
+                  : pickRandom(CLUBS_DATA);
+            updateSingleReelDOM(def.key, tempItem);
+          }, 55);
+          intervals.push(iv);
 
-        REEL_DEFS.forEach(function (def, index) {
-          const stopDelay = 340 + index * 130;
           setTimeout(function () {
-            locked[def.key] = true;
-            state.reels[def.key] = finalResult[def.key];
-            updateSingleReelDOM(def.key, finalResult[def.key]);
+            clearInterval(iv);
+            state.reels[def.key] = finalReels[def.key];
+            updateSingleReelDOM(def.key, finalReels[def.key]);
 
-            const cardEl = document.getElementById("reel-" + def.key);
             if (cardEl) {
               cardEl.classList.remove("spinning");
               cardEl.classList.add("locked-pop");
             }
 
             if (index === REEL_DEFS.length - 1) {
-              clearInterval(tickInterval);
-              state.isSpinning = false;
-              if (dom.spinBtn) {
-                dom.spinBtn.disabled = false;
-                dom.spinBtn.textContent = "🎰 スロットを回す";
-              }
+              state.emblem = rollEmblem(state.emblem);
+              renderAllReelsDOM();
               renderCardImage();
+              setControlsDisabled(false);
+              state.isSpinning = false;
             }
-          }, stopDelay);
+          }, stopDelays[index]);
         });
       }
 
       /* =========================================================================
-         7. CANVAS CARD RENDERER (1200 x 900)
+         7. CANVAS HELPERS & EMBLEM RENDERING
          ========================================================================= */
-      function hexToRgb(hex) {
-        const clean = String(hex || "#111827").replace("#", "");
-        const full = clean.length === 3
-          ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2]
-          : clean;
-        const num = parseInt(full, 16);
-        if (isNaN(num)) return { r: 17, g: 24, b: 39 };
-        return {
-          r: (num >> 16) & 255,
-          g: (num >> 8) & 255,
-          b: num & 255
-        };
-      }
-
-      function getContrastTextColor(hex) {
-        const rgb = hexToRgb(hex);
-        const luminance = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
-        return luminance > 0.62 ? "#0F172A" : "#FFFFFF";
-      }
-
-      function rgbaFromHex(hex, alpha) {
-        const rgb = hexToRgb(hex);
-        return "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + alpha + ")";
-      }
-
-      function drawRoundRectPath(ctx, x, y, w, h, r) {
+      function fillRoundRect(ctx, x, y, w, h, r) {
         const radius = Math.min(r, w / 2, h / 2);
         ctx.beginPath();
         ctx.moveTo(x + radius, y);
-        ctx.lineTo(x + w - radius, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-        ctx.lineTo(x + w, y + h - radius);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-        ctx.lineTo(x + radius, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-        ctx.lineTo(x, y + radius);
-        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
         ctx.closePath();
-      }
-
-      function fillRoundRect(ctx, x, y, w, h, r, fillStyle) {
-        drawRoundRectPath(ctx, x, y, w, h, r);
-        ctx.fillStyle = fillStyle;
         ctx.fill();
       }
 
-      function strokeRoundRect(ctx, x, y, w, h, r, strokeStyle, lineWidth) {
-        drawRoundRectPath(ctx, x, y, w, h, r);
-        ctx.strokeStyle = strokeStyle;
-        ctx.lineWidth = lineWidth || 1;
+      function strokeRoundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
         ctx.stroke();
       }
 
-      function fitFontSize(ctx, text, maxWidth, startSize, minSize, weight) {
-        let size = startSize;
-        while (size > minSize) {
-          ctx.font = weight + " " + size + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
-          if (ctx.measureText(text).width <= maxWidth) break;
-          size -= 1;
-        }
-        return size;
+      function hexToRgb(hex) {
+        const clean = (hex || "#0f172a").replace("#", "");
+        const full =
+          clean.length === 3
+            ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2]
+            : clean;
+        const num = parseInt(full, 16);
+        if (isNaN(num)) return { r: 15, g: 23, b: 42 };
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
       }
 
-      function drawWrappedValue(ctx, text, x, centerY, maxWidth, startSize, showOrigin) {
-        const str = String(text || "-");
-        const singleSize = fitFontSize(ctx, str, maxWidth, startSize, 20, "900");
-        ctx.font = "900 " + singleSize + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
-        if (ctx.measureText(str).width <= maxWidth) {
-          ctx.fillText(str, x, centerY);
+      function getLuminance(hex) {
+        const rgb = hexToRgb(hex);
+        return (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+      }
+
+      function getContrastText(hex) {
+        return getLuminance(hex) > 0.62 ? "#0F172A" : "#FFFFFF";
+      }
+
+      function extractMonogram(teamName) {
+        const clean = (teamName || "").trim();
+        if (!clean) return "FC";
+        const asciiMatch = clean.match(/^[A-Za-z0-9]{1,2}/);
+        if (asciiMatch) return asciiMatch[0].toUpperCase();
+        return clean.charAt(0);
+      }
+
+      // Trace one of 8 soccer-club emblem silhouettes centered at (cx, cy) with radius r
+      function traceEmblemPath(ctx, shape, cx, cy, r) {
+        ctx.beginPath();
+        if (shape === "circle") {
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        } else if (shape === "oval") {
+          ctx.ellipse(cx, cy, r * 0.84, r * 1.04, 0, 0, Math.PI * 2);
+        } else if (shape === "diamond") {
+          ctx.moveTo(cx, cy - r * 1.08);
+          ctx.lineTo(cx + r * 0.92, cy);
+          ctx.lineTo(cx, cy + r * 1.08);
+          ctx.lineTo(cx - r * 0.92, cy);
+          ctx.closePath();
+        } else if (shape === "hexagon") {
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i - Math.PI / 2;
+            const px = cx + Math.cos(a) * r * 1.02;
+            const py = cy + Math.sin(a) * r * 1.02;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        } else if (shape === "octagon") {
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI / 4) * i + Math.PI / 8;
+            const px = cx + Math.cos(a) * r * 1.02;
+            const py = cy + Math.sin(a) * r * 1.02;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        } else if (shape === "pennant") {
+          ctx.moveTo(cx - r * 0.88, cy - r * 0.95);
+          ctx.lineTo(cx + r * 0.88, cy - r * 0.95);
+          ctx.lineTo(cx + r * 0.88, cy + r * 0.25);
+          ctx.lineTo(cx, cy + r * 1.06);
+          ctx.lineTo(cx - r * 0.88, cy + r * 0.25);
+          ctx.closePath();
+        } else if (shape === "crownShield") {
+          ctx.moveTo(cx - r * 0.88, cy - r * 0.68);
+          ctx.lineTo(cx - r * 0.88, cy - r * 0.98);
+          ctx.lineTo(cx - r * 0.42, cy - r * 0.72);
+          ctx.lineTo(cx, cy - r * 1.06);
+          ctx.lineTo(cx + r * 0.42, cy - r * 0.72);
+          ctx.lineTo(cx + r * 0.88, cy - r * 0.98);
+          ctx.lineTo(cx + r * 0.88, cy - r * 0.02);
+          ctx.bezierCurveTo(cx + r * 0.88, cy + r * 0.56, cx + r * 0.44, cy + r * 0.88, cx, cy + r * 1.06);
+          ctx.bezierCurveTo(cx - r * 0.44, cy + r * 0.88, cx - r * 0.88, cy + r * 0.56, cx - r * 0.88, cy - r * 0.02);
+          ctx.closePath();
+        } else {
+          // Classic Shield
+          ctx.moveTo(cx, cy - r * 1.02);
+          ctx.quadraticCurveTo(cx + r * 0.48, cy - r * 0.84, cx + r * 0.9, cy - r * 0.86);
+          ctx.lineTo(cx + r * 0.9, cy - r * 0.04);
+          ctx.bezierCurveTo(cx + r * 0.9, cy + r * 0.54, cx + r * 0.46, cy + r * 0.86, cx, cy + r * 1.06);
+          ctx.bezierCurveTo(cx - r * 0.46, cy + r * 0.86, cx - r * 0.9, cy + r * 0.54, cx - r * 0.9, cy - r * 0.04);
+          ctx.lineTo(cx - r * 0.9, cy - r * 0.86);
+          ctx.quadraticCurveTo(cx - r * 0.48, cy - r * 0.84, cx, cy - r * 1.02);
+          ctx.closePath();
+        }
+      }
+
+      function drawEmblemPattern(ctx, pattern, cx, cy, r, primary, secondary) {
+        ctx.fillStyle = primary;
+        ctx.fillRect(cx - r * 1.3, cy - r * 1.3, r * 2.6, r * 2.6);
+        ctx.fillStyle = secondary;
+
+        if (pattern === "vStripes") {
+          const w = r * 0.34;
+          for (let x = cx - r * 1.4; x < cx + r * 1.4; x += w * 2) {
+            ctx.fillRect(x, cy - r * 1.3, w, r * 2.6);
+          }
+        } else if (pattern === "hStripes") {
+          const h = r * 0.34;
+          for (let y = cy - r * 1.3; y < cy + r * 1.3; y += h * 2) {
+            ctx.fillRect(cx - r * 1.3, y, r * 2.6, h);
+          }
+        } else if (pattern === "sash") {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-Math.PI / 4);
+          ctx.fillRect(-r * 1.6, -r * 0.28, r * 3.2, r * 0.56);
+          ctx.restore();
+        } else if (pattern === "half") {
+          ctx.fillRect(cx, cy - r * 1.3, r * 1.3, r * 2.6);
+        } else if (pattern === "quarter") {
+          ctx.fillRect(cx, cy - r * 1.3, r * 1.3, r * 1.3);
+          ctx.fillRect(cx - r * 1.3, cy, r * 1.3, r * 1.3);
+        } else if (pattern === "chevron") {
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 1.2, cy - r * 0.45);
+          ctx.lineTo(cx, cy + r * 0.32);
+          ctx.lineTo(cx + r * 1.2, cy - r * 0.45);
+          ctx.lineTo(cx + r * 1.2, cy + r * 0.05);
+          ctx.lineTo(cx, cy + r * 0.82);
+          ctx.lineTo(cx - r * 1.2, cy + r * 0.05);
+          ctx.closePath();
+          ctx.fill();
+        } else if (pattern === "cross") {
+          ctx.fillRect(cx - r * 0.22, cy - r * 1.3, r * 0.44, r * 2.6);
+          ctx.fillRect(cx - r * 1.3, cy - r * 0.22, r * 2.6, r * 0.44);
+        } else if (pattern === "sunburst") {
+          const rays = 12;
+          for (let i = 0; i < rays; i += 2) {
+            const a1 = (Math.PI * 2 * i) / rays;
+            const a2 = (Math.PI * 2 * (i + 1)) / rays;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r * 1.5, a1, a2);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (pattern === "checker") {
+          const cell = r * 0.42;
+          for (let gx = -4; gx <= 4; gx++) {
+            for (let gy = -4; gy <= 4; gy++) {
+              if ((gx + gy) % 2 === 0) {
+                ctx.fillRect(cx + gx * cell, cy + gy * cell, cell, cell);
+              }
+            }
+          }
+        } else {
+          // centerBand
+          ctx.fillRect(cx - r * 0.36, cy - r * 1.3, r * 0.72, r * 2.6);
+        }
+      }
+
+      function drawStarShape(ctx, cx, cy, outerR, innerR, points) {
+        ctx.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const rad = i % 2 === 0 ? outerR : innerR;
+          const a = (Math.PI * i) / points - Math.PI / 2;
+          const px = cx + Math.cos(a) * rad;
+          const py = cy + Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function drawEmblemMotif(ctx, motif, cx, cy, r, teamName) {
+        ctx.save();
+        // Subtle dark medallion disc behind motif for crisp legibility on any pattern
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.02, r * 0.47, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.stroke();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 2;
+
+        if (motif === "ball") {
+          const br = r * 0.32;
+          ctx.beginPath();
+          ctx.arc(cx, cy + r * 0.02, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Center pentagon
+          const by = cy + r * 0.02;
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+            const px = cx + Math.cos(a) * (br * 0.44);
+            const py = by + Math.sin(a) * (br * 0.44);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Seam lines
+          ctx.lineWidth = 1.6;
+          for (let i = 0; i < 5; i++) {
+            const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * (br * 0.42), by + Math.sin(a) * (br * 0.42));
+            ctx.lineTo(cx + Math.cos(a) * br, by + Math.sin(a) * br);
+            ctx.stroke();
+          }
+        } else if (motif === "star") {
+          ctx.fillStyle = "#FACC15";
+          drawStarShape(ctx, cx, cy + r * 0.02, r * 0.34, r * 0.145, 5);
+          ctx.fill();
+          ctx.stroke();
+        } else if (motif === "threeStars") {
+          ctx.fillStyle = "#FACC15";
+          const positions = [
+            { x: cx - r * 0.24, y: cy + r * 0.08, s: r * 0.13 },
+            { x: cx, y: cy - r * 0.06, s: r * 0.17 },
+            { x: cx + r * 0.24, y: cy + r * 0.08, s: r * 0.13 }
+          ];
+          positions.forEach(function (p) {
+            drawStarShape(ctx, p.x, p.y, p.s, p.s * 0.44, 5);
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (motif === "crown") {
+          const by = cy + r * 0.18;
+          ctx.fillStyle = "#FACC15";
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.28, by);
+          ctx.lineTo(cx - r * 0.32, cy - r * 0.14);
+          ctx.lineTo(cx - r * 0.12, cy + r * 0.02);
+          ctx.lineTo(cx, cy - r * 0.22);
+          ctx.lineTo(cx + r * 0.12, cy + r * 0.02);
+          ctx.lineTo(cx + r * 0.32, cy - r * 0.14);
+          ctx.lineTo(cx + r * 0.28, by);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillRect(cx - r * 0.28, by + 2, r * 0.56, r * 0.07);
+        } else if (motif === "monogram") {
+          const text = extractMonogram(teamName);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font =
+            "900 " +
+            Math.round(r * (text.length > 1 ? 0.42 : 0.5)) +
+            "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, cx, cy + r * 0.04);
+        } else if (motif === "wings") {
+          ctx.fillStyle = "#FFFFFF";
+          [-1, 1].forEach(function (dir) {
+            ctx.beginPath();
+            ctx.moveTo(cx + dir * r * 0.04, cy + r * 0.1);
+            ctx.lineTo(cx + dir * r * 0.36, cy - r * 0.18);
+            ctx.lineTo(cx + dir * r * 0.32, cy - r * 0.02);
+            ctx.lineTo(cx + dir * r * 0.35, cy + r * 0.04);
+            ctx.lineTo(cx + dir * r * 0.24, cy + r * 0.12);
+            ctx.lineTo(cx + dir * r * 0.26, cy + r * 0.2);
+            ctx.lineTo(cx + dir * r * 0.06, cy + r * 0.18);
+            ctx.closePath();
+            ctx.fill();
+          });
+          ctx.fillStyle = "#FACC15";
+          ctx.beginPath();
+          ctx.arc(cx, cy + r * 0.04, r * 0.09, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (motif === "bolt") {
+          ctx.fillStyle = "#FACC15";
+          ctx.beginPath();
+          ctx.moveTo(cx + r * 0.06, cy - r * 0.32);
+          ctx.lineTo(cx - r * 0.2, cy + r * 0.05);
+          ctx.lineTo(cx - r * 0.02, cy + r * 0.05);
+          ctx.lineTo(cx - r * 0.1, cy + r * 0.34);
+          ctx.lineTo(cx + r * 0.22, cy - r * 0.05);
+          ctx.lineTo(cx + r * 0.03, cy - r * 0.05);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (motif === "sun") {
+          ctx.fillStyle = "#FACC15";
+          drawStarShape(ctx, cx, cy + r * 0.02, r * 0.34, r * 0.21, 12);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(cx, cy + r * 0.02, r * 0.16, 0, Math.PI * 2);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+        } else if (motif === "mountain") {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.32, cy + r * 0.2);
+          ctx.lineTo(cx - r * 0.08, cy - r * 0.22);
+          ctx.lineTo(cx + r * 0.06, cy + r * 0.04);
+          ctx.lineTo(cx + r * 0.16, cy - r * 0.12);
+          ctx.lineTo(cx + r * 0.33, cy + r * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // wave
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          [-0.12, 0.04, 0.2].forEach(function (offset) {
+            const wy = cy + r * offset;
+            ctx.beginPath();
+            ctx.moveTo(cx - r * 0.28, wy);
+            ctx.quadraticCurveTo(cx - r * 0.14, wy - r * 0.1, cx, wy);
+            ctx.quadraticCurveTo(cx + r * 0.14, wy + r * 0.1, cx + r * 0.28, wy);
+            ctx.stroke();
+          });
+        }
+        ctx.restore();
+      }
+
+      function drawClubEmblem(ctx, cx, cy, r, primary, secondary, headerContrast, emblemConfig, teamName) {
+        const cfg = emblemConfig || { shape: "shield", pattern: "vStripes", motif: "ball" };
+        const borderColor = headerContrast === "#FFFFFF" ? "#FFFFFF" : "#0F172A";
+
+        ctx.save();
+        // Outer drop shadow + solid backing rim
+        ctx.shadowColor = "rgba(15, 23, 42, 0.32)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 6;
+        traceEmblemPath(ctx, cfg.shape, cx, cy, r);
+        ctx.fillStyle = borderColor;
+        ctx.fill();
+        ctx.restore();
+
+        // Inner clipped pattern fill
+        ctx.save();
+        traceEmblemPath(ctx, cfg.shape, cx, cy, r * 0.91);
+        ctx.clip();
+
+        drawEmblemPattern(ctx, cfg.pattern, cx, cy, r, primary, secondary);
+
+        // Subtle diagonal gloss highlight for crest depth
+        const gloss = ctx.createLinearGradient(cx - r, cy - r, cx + r * 0.6, cy + r * 0.4);
+        gloss.addColorStop(0, "rgba(255, 255, 255, 0.26)");
+        gloss.addColorStop(0.45, "rgba(255, 255, 255, 0.05)");
+        gloss.addColorStop(0.46, "rgba(255, 255, 255, 0)");
+        gloss.addColorStop(1, "rgba(0, 0, 0, 0.14)");
+        ctx.fillStyle = gloss;
+        ctx.fillRect(cx - r * 1.3, cy - r * 1.3, r * 2.6, r * 2.6);
+
+        // Center emblem motif
+        drawEmblemMotif(ctx, cfg.motif, cx, cy, r, teamName);
+        ctx.restore();
+
+        // Crisp inner hairline border
+        ctx.save();
+        traceEmblemPath(ctx, cfg.shape, cx, cy, r * 0.91);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+        ctx.stroke();
+
+        // Outer metallic accent ring
+        traceEmblemPath(ctx, cfg.shape, cx, cy, r);
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = borderColor;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawWrappedValue(ctx, text, x, centerY, maxW, baseFontSize, showOrigin) {
+        const fontFamily = "\"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+        let fontSize = baseFontSize;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = "800 " + fontSize + "px " + fontFamily;
+
+        // Single line fits
+        if (ctx.measureText(text).width <= maxW) {
+          ctx.fillText(text, x, centerY);
           return;
         }
 
-        const wrapSize = showOrigin ? 18 : 20;
-        const maxLines = showOrigin ? 2 : 3;
-        ctx.font = "900 " + wrapSize + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+        // Try slightly smaller single line
+        fontSize = baseFontSize - 3;
+        ctx.font = "800 " + fontSize + "px " + fontFamily;
+        if (ctx.measureText(text).width <= maxW) {
+          ctx.fillText(text, x, centerY);
+          return;
+        }
 
-        const chars = Array.from(str);
+        // Wrap into up to 2 lines (or 3 if very long)
+        fontSize = showOrigin ? 19 : 21;
+        ctx.font = "800 " + fontSize + "px " + fontFamily;
         const lines = [];
         let current = "";
-
-        for (let i = 0; i < chars.length; i++) {
-          const ch = chars[i];
-          if (ctx.measureText(current + ch).width <= maxWidth) {
-            current += ch;
-          } else {
+        for (let i = 0; i < text.length; i++) {
+          const ch = text.charAt(i);
+          if (ctx.measureText(current + ch).width > maxW && current.length > 0) {
             lines.push(current);
             current = ch;
-            if (lines.length === maxLines - 1) {
-              let rest = current + chars.slice(i + 1).join("");
-              if (ctx.measureText(rest).width > maxWidth) {
-                while (rest.length > 1 && ctx.measureText(rest + "…").width > maxWidth) {
-                  rest = rest.slice(0, -1);
-                }
-                rest += "…";
-              }
-              lines.push(rest);
-              current = "";
+            if (lines.length === 2) {
               break;
             }
+          } else {
+            current += ch;
           }
         }
         if (current) lines.push(current);
 
-        const lineHeight = wrapSize + 5;
-        const startY = centerY - ((lines.length - 1) * lineHeight) / 2;
-        for (let i = 0; i < lines.length; i++) {
-          ctx.fillText(lines[i], x, startY + i * lineHeight);
+        // Trim last line with ellipsis if still wider than maxW
+        const lastIdx = lines.length - 1;
+        while (ctx.measureText(lines[lastIdx]).width > maxW && lines[lastIdx].length > 1) {
+          lines[lastIdx] = lines[lastIdx].slice(0, -1);
         }
-      }
 
-      function drawShieldEmblem(ctx, cx, cy, size, primary, secondary) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - size * 0.52);
-        ctx.lineTo(cx + size * 0.44, cy - size * 0.34);
-        ctx.lineTo(cx + size * 0.38, cy + size * 0.14);
-        ctx.quadraticCurveTo(cx + size * 0.28, cy + size * 0.42, cx, cy + size * 0.54);
-        ctx.quadraticCurveTo(cx - size * 0.28, cy + size * 0.42, cx - size * 0.38, cy + size * 0.14);
-        ctx.lineTo(cx - size * 0.44, cy - size * 0.34);
-        ctx.closePath();
-
-        ctx.fillStyle = primary;
-        ctx.fill();
-        ctx.clip();
-
-        // Diagonal secondary stripe
-        ctx.fillStyle = secondary;
-        ctx.beginPath();
-        ctx.moveTo(cx - size * 0.6, cy + size * 0.18);
-        ctx.lineTo(cx + size * 0.6, cy - size * 0.36);
-        ctx.lineTo(cx + size * 0.6, cy - size * 0.08);
-        ctx.lineTo(cx - size * 0.6, cy + size * 0.46);
-        ctx.closePath();
-        ctx.fill();
-
-        // Subtle inner highlight
-        ctx.fillStyle = "rgba(255,255,255,0.14)";
-        ctx.fillRect(cx - size * 0.5, cy - size * 0.6, size * 0.5, size * 1.2);
-        ctx.restore();
-
-        // Shield border
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - size * 0.52);
-        ctx.lineTo(cx + size * 0.44, cy - size * 0.34);
-        ctx.lineTo(cx + size * 0.38, cy + size * 0.14);
-        ctx.quadraticCurveTo(cx + size * 0.28, cy + size * 0.42, cx, cy + size * 0.54);
-        ctx.quadraticCurveTo(cx - size * 0.28, cy + size * 0.42, cx - size * 0.38, cy + size * 0.14);
-        ctx.lineTo(cx - size * 0.44, cy - size * 0.34);
-        ctx.closePath();
-        ctx.strokeStyle = "rgba(255,255,255,0.9)";
-        ctx.lineWidth = 4;
-        ctx.stroke();
-        ctx.restore();
+        const lineHeight = fontSize + 5;
+        const totalH = (lines.length - 1) * lineHeight;
+        const startY = centerY - totalH / 2;
+        lines.forEach(function (ln, idx) {
+          ctx.fillText(ln, x, startY + idx * lineHeight);
+        });
       }
 
       function renderCardImage() {
         try {
           const canvas = dom.cardCanvas;
-          if (!canvas || !state.reels.color) return;
+          if (!canvas) return;
           const ctx = canvas.getContext("2d");
           if (!ctx) return;
 
-          const W = 1200;
-          const H = 900;
-          const colorClub = state.reels.color;
-          const primary = colorClub.primaryColor;
-          const secondary = colorClub.secondaryColor;
-          const headerTextColor = getContrastTextColor(primary);
-          const teamTitle = (state.teamName || "").trim() || "マイクラブFC";
+          const W = canvas.width;
+          const H = canvas.height;
+          const r = state.reels;
+          if (!r.color) return;
 
-          // 1. Base Light Background + Subtle Geometric Accent
+          const primary = r.color.primaryColor || "#0F172A";
+          const secondary = r.color.secondaryColor || "#334155";
+          const headerText = getContrastText(primary);
+          const teamName = (state.teamName || "").trim() || "マイクラブFC";
+
+          // 1. Background
           ctx.fillStyle = "#F8FAFC";
           ctx.fillRect(0, 0, W, H);
 
-          ctx.save();
-          ctx.fillStyle = rgbaFromHex(primary, 0.06);
-          ctx.beginPath();
-          ctx.moveTo(W * 0.62, 0);
-          ctx.lineTo(W, 0);
-          ctx.lineTo(W, H);
-          ctx.lineTo(W * 0.42, H);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = rgbaFromHex(secondary, 0.08);
-          ctx.beginPath();
-          ctx.moveTo(W * 0.78, 0);
-          ctx.lineTo(W, 0);
-          ctx.lineTo(W, H * 0.65);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-
-          // Outer Card Frame
-          fillRoundRect(ctx, 28, 28, W - 56, H - 56, 26, "#FFFFFF");
-          strokeRoundRect(ctx, 28, 28, W - 56, H - 56, 26, "#E2E8F0", 2);
-
-          // 2. Header Banner
-          const headerX = 48;
-          const headerY = 48;
-          const headerW = W - 96;
-          const headerH = 186;
-
-          ctx.save();
-          drawRoundRectPath(ctx, headerX, headerY, headerW, headerH, 20);
-          ctx.clip();
-
+          // 2. Top Header Banner
+          const headerH = 228;
           ctx.fillStyle = primary;
-          ctx.fillRect(headerX, headerY, headerW, headerH);
+          ctx.fillRect(0, 0, W, headerH);
 
-          // Diagonal geometric accents inside header
-          ctx.fillStyle = rgbaFromHex(secondary, 0.28);
+          // Decorative diagonal accent stripes on the right of the header
+          ctx.save();
           ctx.beginPath();
-          ctx.moveTo(headerX + headerW - 320, headerY);
-          ctx.lineTo(headerX + headerW, headerY);
-          ctx.lineTo(headerX + headerW, headerY + headerH);
-          ctx.lineTo(headerX + headerW - 420, headerY + headerH);
+          ctx.rect(0, 0, W, headerH);
+          ctx.clip();
+          ctx.fillStyle = secondary;
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          ctx.moveTo(W - 260, 0);
+          ctx.lineTo(W - 140, 0);
+          ctx.lineTo(W - 240, headerH);
+          ctx.lineTo(W - 360, headerH);
           ctx.closePath();
           ctx.fill();
 
-          ctx.fillStyle = secondary;
-          ctx.fillRect(headerX, headerY + headerH - 12, headerW, 12);
+          ctx.beginPath();
+          ctx.moveTo(W - 110, 0);
+          ctx.lineTo(W + 20, 0);
+          ctx.lineTo(W - 80, headerH);
+          ctx.lineTo(W - 210, headerH);
+          ctx.closePath();
+          ctx.fill();
           ctx.restore();
 
-          // Emblem on left of header
-          drawShieldEmblem(ctx, headerX + 78, headerY + 88, 96, primary, secondary);
+          // Secondary color bottom bar of header
+          ctx.fillStyle = secondary;
+          ctx.fillRect(0, headerH - 10, W, 10);
 
-          // Header Badge & Team Name
+          // Dynamic Soccer Club Emblem
+          drawClubEmblem(ctx, 126, 112, 66, primary, secondary, headerText, state.emblem, teamName);
+
+          // Header Badge Text
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
-          ctx.fillStyle = headerTextColor === "#FFFFFF" ? "rgba(255,255,255,0.85)" : "rgba(15,23,42,0.75)";
+          ctx.fillStyle = headerText === "#FFFFFF" ? "rgba(255,255,255,0.86)" : "rgba(15,23,42,0.75)";
           ctx.font = "800 18px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
-          ctx.fillText("Jリーグ  オリジナルクラブを作ろう", headerX + 150, headerY + 52);
+          ctx.fillText("Jリーグ  オリジナルクラブを作ろう", 224, 72);
 
-          const titleMaxW = headerW - 190;
-          const titleSize = fitFontSize(ctx, teamTitle, titleMaxW, 48, 26, "900");
-          ctx.fillStyle = headerTextColor;
-          ctx.font = "900 " + titleSize + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
-          ctx.fillText(teamTitle, headerX + 150, headerY + 112);
+          // Team Name (auto-fit font size)
+          ctx.fillStyle = headerText;
+          let titleFont = 52;
+          const maxTitleW = W - 270;
+          ctx.font = "900 " + titleFont + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+          while (ctx.measureText(teamName).width > maxTitleW && titleFont > 26) {
+            titleFont -= 2;
+            ctx.font = "900 " + titleFont + "px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+          }
+          ctx.fillText(teamName, 224, 134);
 
-          // 3. 8-Item Grid (2 Columns x 4 Rows)
-          const gridX = 48;
-          const gridY = 256;
-          const gapX = 20;
-          const gapY = 16;
-          const cardW = (W - 96 - gapX) / 2;
-          const cardH = 132;
+          // 3. 8-Item Grid Cards
+          const padX = 52;
+          const startY = 262;
+          const colGap = 24;
+          const rowGap = 16;
+          const cellW = (W - padX * 2 - colGap) / 2;
+          const cellH = 132;
 
           REEL_DEFS.forEach(function (def, idx) {
             const col = idx % 2;
             const row = Math.floor(idx / 2);
-            const cx = gridX + col * (cardW + gapX);
-            const cy = gridY + row * (cardH + gapY);
+            const cx = padX + col * (cellW + colGap);
+            const cy = startY + row * (cellH + rowGap);
             const info = getReelDisplay(def.key, state.reels[def.key]);
 
-            fillRoundRect(ctx, cx, cy, cardW, cardH, 16, "#F8FAFC");
-            strokeRoundRect(ctx, cx, cy, cardW, cardH, 16, "#E2E8F0", 1.5);
+            // Card container
+            ctx.fillStyle = "#FFFFFF";
+            fillRoundRect(ctx, cx, cy, cellW, cellH, 16);
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "#E2E8F0";
+            strokeRoundRect(ctx, cx, cy, cellW, cellH, 16);
 
             // Left color accent bar
-            fillRoundRect(ctx, cx + 12, cy + 16, 6, cardH - 32, 3, primary);
+            ctx.fillStyle = primary;
+            fillRoundRect(ctx, cx + 12, cy + 16, 6, cellH - 32, 3);
 
             // Label
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             ctx.fillStyle = "#64748B";
-            ctx.font = "800 16px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
+            ctx.font = "800 15px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
             ctx.fillText(def.label, cx + 32, cy + 28);
 
-            // Value
+            // Value & optional color dots
             let textStartX = cx + 32;
-            let valueMaxW = cardW - 50;
             const valueCenterY = state.showOrigin ? cy + 68 : cy + 78;
-
             if (info.isColor) {
-              // Draw 2 color dots
-              ctx.save();
               ctx.beginPath();
-              ctx.arc(cx + 42, valueCenterY, 11, 0, Math.PI * 2);
+              ctx.arc(cx + 42, valueCenterY, 10, 0, Math.PI * 2);
               ctx.fillStyle = info.primaryColor;
               ctx.fill();
+              ctx.lineWidth = 1.5;
               ctx.strokeStyle = "rgba(15,23,42,0.22)";
-              ctx.lineWidth = 2;
               ctx.stroke();
 
               ctx.beginPath();
-              ctx.arc(cx + 60, valueCenterY, 11, 0, Math.PI * 2);
+              ctx.arc(cx + 58, valueCenterY, 10, 0, Math.PI * 2);
               ctx.fillStyle = info.secondaryColor;
               ctx.fill();
               ctx.stroke();
-              ctx.restore();
 
-              textStartX = cx + 82;
-              valueMaxW = cardW - 100;
+              textStartX = cx + 78;
             }
-
+            const valueMaxW = cx + cellW - 22 - textStartX;
             ctx.fillStyle = "#0F172A";
             drawWrappedValue(ctx, info.value, textStartX, valueCenterY, valueMaxW, 25, state.showOrigin);
 
@@ -1432,7 +1791,7 @@
             if (state.showOrigin) {
               ctx.fillStyle = "#64748B";
               ctx.font = "700 14px \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", sans-serif";
-              ctx.fillText("出典: " + info.origin, cx + 32, cy + 111);
+              ctx.fillText(info.origin, cx + 32, cy + 111);
             }
           });
 
@@ -1511,6 +1870,7 @@
         dom.teamNameInput = document.getElementById("teamNameInput");
         dom.randomNameBtn = document.getElementById("randomNameBtn");
         dom.spinBtn = document.getElementById("spinBtn");
+        dom.emblemBtn = document.getElementById("emblemBtn");
         dom.originToggle = document.getElementById("originToggle");
         dom.reelsGrid = document.getElementById("reelsGrid");
         dom.cardPreviewImg = document.getElementById("cardPreviewImg");
@@ -1521,11 +1881,12 @@
 
         buildReelsDOM();
 
-        // Set initial random team name & slot result
+        // Set initial random team name, emblem & slot result
         state.teamName = generateRandomTeamName();
         if (dom.teamNameInput) {
           dom.teamNameInput.value = state.teamName;
         }
+        state.emblem = rollEmblem();
         state.reels = rollAllReelsData();
         renderAllReelsDOM();
         renderCardImage();
@@ -1544,6 +1905,13 @@
             if (dom.teamNameInput) {
               dom.teamNameInput.value = state.teamName;
             }
+            renderCardImage();
+          });
+        }
+
+        if (dom.emblemBtn) {
+          dom.emblemBtn.addEventListener("click", function () {
+            state.emblem = rollEmblem(state.emblem);
             renderCardImage();
           });
         }
