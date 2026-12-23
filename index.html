@@ -38,89 +38,115 @@
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
-      line-height: 1.5;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 48px;
+      padding-bottom: 36px;
     }
 
     .container {
       width: 100%;
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
-      padding: 20px 16px;
+      padding: 10px 10px 24px;
     }
 
     /* Header */
     .site-header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 10px;
     }
 
     .site-title {
-      font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+      font-size: clamp(1.2rem, 4.4vw, 1.65rem);
       font-weight: 900;
       letter-spacing: -0.02em;
       color: var(--text-main);
-      margin-bottom: 6px;
+      margin-bottom: 2px;
+      line-height: 1.25;
     }
 
     .site-desc {
-      font-size: 0.875rem;
+      font-size: clamp(0.72rem, 2.6vw, 0.82rem);
       color: var(--text-sub);
+      line-height: 1.35;
     }
 
     /* Card Surface */
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: 14px;
       box-shadow: var(--shadow-sm);
-      padding: 18px;
-      margin-bottom: 18px;
+      padding: 10px;
+      margin-bottom: 10px;
     }
 
-    /* Controls */
-    .input-label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-bottom: 8px;
+    /* Controls (Compact 1-screen layout) */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .team-input-row {
       display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .input-group {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      height: 40px;
+      background: #f9fafb;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .input-prefix {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: #f1f5f9;
+      border-right: 1px solid var(--border);
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 9px;
+      white-space: nowrap;
     }
 
     .team-input {
       flex: 1;
       min-width: 0;
-      height: 46px;
-      padding: 0 14px;
-      font-size: 1rem;
+      width: 100%;
+      height: 100%;
+      padding: 0 10px;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--text-main);
-      background: #f9fafb;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
+      background: transparent;
+      border: none;
       outline: none;
-      transition: border-color 0.15s, background-color 0.15s;
-    }
-
-    .team-input:focus {
-      border-color: var(--accent);
-      background: #ffffff;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       border: none;
-      border-radius: var(--radius-md);
+      border-radius: 10px;
       font-family: inherit;
       font-weight: 800;
       cursor: pointer;
@@ -140,13 +166,14 @@
     }
 
     .btn-random {
-      height: 46px;
-      padding: 0 16px;
-      font-size: 0.92rem;
+      height: 40px;
+      padding: 0 12px;
+      font-size: 0.84rem;
       background: #f1f5f9;
       color: var(--text-main);
       border: 1.5px solid var(--border);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn-random:hover:not(:disabled) {
@@ -155,39 +182,61 @@
 
     .btn-spin {
       width: 100%;
-      height: 54px;
-      font-size: 1.08rem;
+      height: 44px;
+      font-size: 1rem;
       letter-spacing: 0.03em;
       color: #ffffff;
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
-      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
-      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.24);
+      white-space: nowrap;
     }
 
     .btn-spin:hover:not(:disabled) {
       background: linear-gradient(135deg, #be123c 0%, #9f1239 100%);
     }
 
-    /* Toggle Switch */
-    .toggle-row {
+    /* Slot Section Header + Compact Toggle */
+    .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 0;
+    }
+
+    .section-title-standalone {
+      margin-bottom: 10px;
+    }
+
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
     }
 
     .toggle-label-text {
-      font-size: 0.9rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-sub);
+      white-space: nowrap;
     }
 
     .switch {
       position: relative;
       display: inline-block;
-      width: 48px;
-      height: 28px;
+      width: 40px;
+      height: 22px;
       flex-shrink: 0;
     }
 
@@ -209,13 +258,13 @@
     .slider::before {
       content: "";
       position: absolute;
-      height: 22px;
-      width: 22px;
+      height: 16px;
+      width: 16px;
       left: 3px;
       bottom: 3px;
       background-color: #ffffff;
       border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
       transition: transform 0.2s;
     }
 
@@ -224,41 +273,25 @@
     }
 
     .switch input:checked + .slider::before {
-      transform: translateX(20px);
+      transform: translateX(18px);
     }
 
-    /* Slot Results Grid */
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    /* Slot Results Grid (Always 2 columns x 4 rows for 1-screen fit) */
     .reels-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (max-width: 560px) {
-      .reels-grid {
-        grid-template-columns: 1fr;
-      }
+      gap: 7px;
     }
 
     .reel-card {
       background: #f9fafb;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 76px;
+      min-height: 58px;
       transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
     }
 
@@ -278,26 +311,28 @@
     }
 
     .reel-label {
-      font-size: 0.72rem;
+      font-size: 0.66rem;
       font-weight: 800;
       color: var(--text-muted);
-      letter-spacing: 0.04em;
-      margin-bottom: 4px;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+      line-height: 1.2;
     }
 
     .reel-value-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
     .reel-value {
-      font-size: 0.98rem;
+      font-size: clamp(0.78rem, 2.9vw, 0.96rem);
       font-weight: 800;
       color: var(--text-main);
       word-break: break-word;
-      line-height: 1.35;
+      overflow-wrap: anywhere;
+      line-height: 1.28;
     }
 
     .color-chips {
@@ -307,27 +342,113 @@
     }
 
     .color-dot {
-      width: 16px;
-      height: 16px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       border: 1.5px solid rgba(15, 23, 42, 0.2);
       display: inline-block;
     }
 
     .color-dot + .color-dot {
-      margin-left: -5px;
+      margin-left: -4px;
     }
 
     .reel-origin {
-      margin-top: 5px;
-      font-size: 0.74rem;
+      margin-top: 3px;
+      font-size: 0.66rem;
       font-weight: 600;
       color: var(--text-muted);
+      line-height: 1.2;
       display: none;
     }
 
     .show-origin .reel-origin {
       display: block;
+    }
+
+    /* PC / Tablet layout: horizontal control bar + crisp spacing */
+    @media (min-width: 640px) {
+      .container {
+        padding: 16px 16px 32px;
+      }
+
+      .site-header {
+        margin-bottom: 12px;
+      }
+
+      .panel {
+        border-radius: var(--radius-lg);
+        padding: 14px 16px;
+        margin-bottom: 12px;
+      }
+
+      .controls-panel {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .team-input-row {
+        flex: 1;
+        gap: 8px;
+      }
+
+      .input-group,
+      .btn-random,
+      .btn-spin {
+        height: 44px;
+      }
+
+      .input-prefix {
+        font-size: 0.78rem;
+        padding: 0 11px;
+      }
+
+      .team-input {
+        font-size: 0.96rem;
+      }
+
+      .btn-spin {
+        width: auto;
+        padding: 0 22px;
+        flex-shrink: 0;
+      }
+
+      .section-header {
+        margin-bottom: 10px;
+      }
+
+      .section-title {
+        font-size: 0.92rem;
+      }
+
+      .toggle-label-text {
+        font-size: 0.82rem;
+      }
+
+      .reels-grid {
+        gap: 9px;
+      }
+
+      .reel-card {
+        padding: 10px 13px;
+        min-height: 66px;
+        border-radius: var(--radius-md);
+      }
+
+      .reel-label {
+        font-size: 0.72rem;
+        margin-bottom: 3px;
+      }
+
+      .color-dot {
+        width: 15px;
+        height: 15px;
+      }
+
+      .reel-origin {
+        font-size: 0.72rem;
+      }
     }
 
     /* Card Preview & Share */
@@ -336,7 +457,7 @@
       border-radius: var(--radius-md);
       overflow: hidden;
       border: 1px solid var(--border);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       line-height: 0;
     }
 
@@ -347,10 +468,10 @@
     }
 
     .preview-hint {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .action-row {
@@ -424,40 +545,44 @@
     </header>
 
     <!-- Controls -->
-    <section class="panel" aria-label="スロット操作">
-      <label class="input-label" for="teamNameInput">チーム名</label>
+    <section class="panel controls-panel" aria-label="スロット操作">
       <div class="team-input-row">
-        <input
-          id="teamNameInput"
-          class="team-input"
-          type="text"
-          maxlength="32"
-          placeholder="チーム名を入力"
-          autocomplete="off"
-        />
+        <div class="input-group">
+          <span class="input-prefix">チーム名</span>
+          <input
+            id="teamNameInput"
+            class="team-input"
+            type="text"
+            maxlength="32"
+            placeholder="チーム名を入力"
+            aria-label="チーム名"
+            autocomplete="off"
+          />
+        </div>
         <button id="randomNameBtn" class="btn btn-random" type="button">🎲 ランダム</button>
       </div>
 
       <button id="spinBtn" class="btn btn-spin" type="button">🎰 スロットを回す</button>
-
-      <div class="toggle-row">
-        <span class="toggle-label-text">出典チーム名を表示</span>
-        <label class="switch" aria-label="出典チーム名を表示">
-          <input id="originToggle" type="checkbox" />
-          <span class="slider"></span>
-        </label>
-      </div>
     </section>
 
     <!-- Slot Results -->
     <section class="panel" aria-label="スロット結果">
-      <h2 class="section-title">スロット結果 (8項目)</h2>
+      <div class="section-header">
+        <h2 class="section-title">スロット結果 (8項目)</h2>
+        <div class="toggle-inline">
+          <span class="toggle-label-text">出典チーム名</span>
+          <label class="switch" aria-label="出典チーム名を表示">
+            <input id="originToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
       <div id="reelsGrid" class="reels-grid"></div>
     </section>
 
     <!-- Card Preview & Share -->
     <section class="panel" aria-label="クラブ紹介カード">
-      <h2 class="section-title">マイクラブ紹介カード</h2>
+      <h2 class="section-title section-title-standalone">マイクラブ紹介カード</h2>
       <div class="preview-wrap">
         <img id="cardPreviewImg" class="preview-img" alt="生成されたマイクラブ紹介カード" />
       </div>
@@ -482,22 +607,22 @@
          ========================================================================= */
       const CLUBS_DATA = [
         // J1 (20 Clubs)
-        { name: "鹿島アントラーズ", station: "鹿島サッカースタジアム駅", access: "徒歩約1分", stadium: "メルカリスタジアム", capacity: "40,728人", colorName: "ディープレッド×ネイビー", primaryColor: "#B7193F", secondaryColor: "#132241", manager: "鬼木 達", slogan: "Football Dream 共闘" },
+        { name: "鹿島アントラーズ", station: "鹿島サッカースタジアム駅", access: "徒歩約3分", stadium: "メルカリスタジアム", capacity: "40,728人", colorName: "ディープレッド×ネイビー", primaryColor: "#B7193F", secondaryColor: "#132241", manager: "鬼木 達", slogan: "Football Dream 共闘" },
         { name: "水戸ホーリーホック", station: "JR東海駅", access: "徒歩約40分", stadium: "水戸信用金庫スタジアム", capacity: "22,002人", colorName: "ロイヤルブルー×ホワイト", primaryColor: "#005BAC", secondaryColor: "#FFFFFF", manager: "森 直樹", slogan: "新しい原風景をこの街に" },
         { name: "浦和レッズ", station: "浦和美園駅", access: "徒歩約15分", stadium: "埼玉スタジアム2002", capacity: "63,700人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#E60012", secondaryColor: "#111111", manager: "曺 貴裁", slogan: "We are REDS!" },
         { name: "ジェフユナイテッド千葉", station: "JR蘇我駅", access: "徒歩約8分", stadium: "フクダ電子アリーナ", capacity: "19,781人", colorName: "ブライトイエロー×グリーン", primaryColor: "#F8E000", secondaryColor: "#008941", manager: "小林 慶行", slogan: "WIN BY ALL!" },
         { name: "柏レイソル", station: "JR柏駅", access: "徒歩約20分", stadium: "三協フロンテア柏スタジアム", capacity: "15,109人", colorName: "サンイエロー×ブラック", primaryColor: "#FFF100", secondaryColor: "#111111", manager: "リカルド・ロドリゲス", slogan: "No! REYSOL No LIFE" },
         { name: "FC東京", station: "京王 飛田給駅", access: "徒歩約5分", stadium: "味の素スタジアム", capacity: "49,970人", colorName: "コバルトブルー×レッド", primaryColor: "#004098", secondaryColor: "#E60012", manager: "松橋 力蔵", slogan: "東京が熱狂" },
-        { name: "東京ヴェルディ", station: "京王 飛田給駅", access: "徒歩約5分", stadium: "味の素スタジアム", capacity: "49,970人", colorName: "フォレストグリーン×ゴールド", primaryColor: "#00693E", secondaryColor: "#C5A059", manager: "相馬 直樹", slogan: "共に、さらなる高みへ" },
+        { name: "東京ヴェルディ", station: "京王 飛田給駅", access: "徒歩約5分", stadium: "味の素スタジアム", capacity: "49,970人", colorName: "フォレストグリーン×ゴールド", primaryColor: "#00693E", secondaryColor: "#C5A059", manager: "相馬 直樹", slogan: "挑み続け、感動を超えろ。" },
         { name: "FC町田ゼルビア", station: "小田急 鶴川駅", access: "徒歩約50分", stadium: "町田GIONスタジアム", capacity: "15,489人", colorName: "ロイヤルブルー×ゴールド", primaryColor: "#004EA2", secondaryColor: "#C9A959", manager: "黒田 剛", slogan: "妥協なき、頂点へ。" },
-        { name: "川崎フロンターレ", station: "JR武蔵中原駅", access: "徒歩約15分", stadium: "Uvanceとどろきスタジアム by Fujitsu", capacity: "27,495人", colorName: "スカイブルー×ブラック", primaryColor: "#00A0E9", secondaryColor: "#111111", manager: "長谷部 茂利", slogan: "Blue Way 044" },
+        { name: "川崎フロンターレ", station: "JR武蔵中原駅", access: "徒歩約15分", stadium: "Uvanceとどろきスタジアム by Fujitsu", capacity: "27,495人", colorName: "スカイブルー×ブラック", primaryColor: "#00A0E9", secondaryColor: "#111111", manager: "長谷部 茂利", slogan: "FOOTBALL TOGETHER" },
         { name: "横浜F・マリノス", station: "JR小机駅", access: "徒歩約7分", stadium: "日産スタジアム", capacity: "72,327人", colorName: "トリコロール (ブルー×ホワイト×レッド)", primaryColor: "#004098", secondaryColor: "#E60012", manager: "スティーブ・コリカ", slogan: "All Hands on Deck!" },
         { name: "清水エスパルス", station: "JR清水駅", access: "徒歩約70分", stadium: "IAIスタジアム日本平", capacity: "20,248人", colorName: "ビビッドオレンジ×ディープブルー", primaryColor: "#F37021", secondaryColor: "#003366", manager: "吉田 孝行", slogan: "ONE FAMILY WE RISE" },
         { name: "名古屋グランパス", station: "名鉄 豊田市駅", access: "徒歩約15分", stadium: "豊田スタジアム", capacity: "44,380人", colorName: "バーミリオンレッド×イエロー", primaryColor: "#D70C18", secondaryColor: "#F5A623", manager: "ミハイロ・ペトロヴィッチ", slogan: "Never Give Up for the win." },
         { name: "京都サンガF.C.", station: "JR亀岡駅", access: "徒歩約3分", stadium: "サンガスタジアム by KYOCERA", capacity: "21,600人", colorName: "ロイヤルパープル×ブラック", primaryColor: "#6B1F7C", secondaryColor: "#111111", manager: "ランコ・ポポヴィッチ", slogan: "Take the Crown" },
         { name: "ガンバ大阪", station: "大阪モノレール 万博記念公園駅", access: "徒歩約15分", stadium: "パナソニック スタジアム 吹田", capacity: "39,694人", colorName: "コバルトブルー×ブラック", primaryColor: "#004EA2", secondaryColor: "#111111", manager: "明神 智和", slogan: "BE THE HEAT , BE THE HEART" },
-        { name: "セレッソ大阪", station: "JR鶴ケ丘駅", access: "徒歩約5分", stadium: "YANMAR HANASAKA STADIUM", capacity: "24,665人", colorName: "チェリーピンク×ネイビー", primaryColor: "#E4007F", secondaryColor: "#0B1B3D", manager: "大島 康明 (暫定)", slogan: "咲かせよう。" },
-        { name: "ヴィッセル神戸", station: "地下鉄 御崎公園駅", access: "徒歩約5分", stadium: "ノエビアスタジアム神戸", capacity: "30,132人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#9B0029", secondaryColor: "#111111", manager: "ミヒャエル・スキッベ", slogan: "一致団結" },
+        { name: "セレッソ大阪", station: "JR鶴ケ丘駅", access: "徒歩約5分", stadium: "YANMAR HANASAKA STADIUM", capacity: "24,665人", colorName: "チェリーピンク×ネイビー", primaryColor: "#E4007F", secondaryColor: "#0B1B3D", manager: "大島 康明 (暫定)", slogan: "SAKURA SPECTACLE" },
+        { name: "ヴィッセル神戸", station: "地下鉄 御崎公園駅", access: "徒歩約5分", stadium: "ノエビアスタジアム神戸", capacity: "30,132人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#9B0029", secondaryColor: "#111111", manager: "ミヒャエル・スキッベ", slogan: "the No.1 Club in Asia ～一致団結～" },
         { name: "ファジアーノ岡山", station: "JR岡山駅", access: "徒歩約20分", stadium: "JFE晴れの国スタジアム", capacity: "20,000人", colorName: "ワインレッド×ネイビー", primaryColor: "#A50034", secondaryColor: "#1C2B4B", manager: "木山 隆之", slogan: "子どもたちに夢を！" },
         { name: "サンフレッチェ広島", station: "広電 原爆ドーム前電停", access: "徒歩約8分", stadium: "エディオンピースウイング広島", capacity: "28,520人", colorName: "バイオレット×ゴールド", primaryColor: "#522D80", secondaryColor: "#C9A959", manager: "バルトシュ・ガウル", slogan: "ONE VIOLET" },
         { name: "アビスパ福岡", station: "地下鉄 福岡空港駅", access: "徒歩約25分", stadium: "ベスト電器スタジアム", capacity: "21,562人", colorName: "ディープネイビー×シルバー", primaryColor: "#002654", secondaryColor: "#B0B7BC", manager: "城福 浩", slogan: "感動と勝ちにこだわる" },
@@ -510,28 +635,28 @@
         { name: "ブラウブリッツ秋田", station: "JR泉外旭川駅", access: "徒歩約37分", stadium: "ソユースタジアム", capacity: "20,125人", colorName: "コバルトブルー×イエロー", primaryColor: "#0054A6", secondaryColor: "#F7D117", manager: "吉田 謙", slogan: "秋田一体 〜結〜" },
         { name: "モンテディオ山形", station: "JR天童南駅", access: "徒歩約25分", stadium: "NDソフトスタジアム山形", capacity: "21,292人", colorName: "ディープブルー×イエロー", primaryColor: "#004098", secondaryColor: "#FFE100", manager: "横内 昭展", slogan: "山形一丸" },
         { name: "いわきFC", station: "JR湯本駅", access: "徒歩約30分", stadium: "ハワイアンズスタジアムいわき", capacity: "6,400人", colorName: "クリムゾンレッド×ネイビー", primaryColor: "#C8102E", secondaryColor: "#0B1B3D", manager: "田坂 和昭", slogan: "UNBROKEN 一浜一家。" },
-        { name: "栃木シティ", station: "JR岩舟駅", access: "徒歩約30分", stadium: "CITY FOOTBALL STATION", capacity: "5,129人", colorName: "ディープネイビー×ホワイト", primaryColor: "#0B1C3D", secondaryColor: "#FFFFFF", manager: "今矢 直城", slogan: "挑戦を、日常に。" },
+        { name: "栃木シティ", station: "JR岩舟駅", access: "徒歩約30分", stadium: "CITY FOOTBALL STATION", capacity: "5,092人", colorName: "ディープネイビー×ホワイト", primaryColor: "#0B1C3D", secondaryColor: "#FFFFFF", manager: "今矢 直城", slogan: "挑戦を、日常に。" },
         { name: "RB大宮アルディージャ", station: "東武 大宮公園駅", access: "徒歩約10分", stadium: "NACK5スタジアム大宮", capacity: "15,600人", colorName: "ディープネイビー×オレンジ", primaryColor: "#0A1931", secondaryColor: "#F37021", manager: "ナルシス・ペラッチ・ナダル", slogan: "挑む、超える。" },
-        { name: "横浜FC", station: "地下鉄 三ツ沢上町駅", access: "徒歩約11分", stadium: "ニッパツ三ツ沢球技場", capacity: "15,454人", colorName: "ライトブルー×ホワイト", primaryColor: "#009FE3", secondaryColor: "#FFFFFF", manager: "須藤 大輔", slogan: "HAMABLUE" },
+        { name: "横浜FC", station: "地下鉄 三ツ沢上町駅", access: "徒歩約11分", stadium: "ニッパツ三ツ沢球技場", capacity: "15,454人", colorName: "ライトブルー×ホワイト", primaryColor: "#009FE3", secondaryColor: "#FFFFFF", manager: "須藤 大輔", slogan: "HAMASPIRIT" },
         { name: "湘南ベルマーレ", station: "JR平塚駅", access: "徒歩約25分", stadium: "レモンガススタジアム平塚", capacity: "18,500人", colorName: "ライトグリーン×ブルー", primaryColor: "#7AB800", secondaryColor: "#005BAC", manager: "長澤 徹", slogan: "ALL IN.出し切れ。勝ち切れ。" },
         { name: "ヴァンフォーレ甲府", station: "JR甲斐住吉駅", access: "徒歩約45分", stadium: "JIT リサイクルインク スタジアム", capacity: "17,000人", colorName: "コバルトブルー×レッド", primaryColor: "#004EA2", secondaryColor: "#D70C18", manager: "内田 一夫", slogan: "BURN AS ONE～青よ激れ～" },
         { name: "アルビレックス新潟", station: "JR新潟駅", access: "徒歩約50分", stadium: "デンカビッグスワンスタジアム", capacity: "42,300人", colorName: "ビビッドオレンジ×ブルー", primaryColor: "#F37021", secondaryColor: "#005BAC", manager: "船越 優蔵", slogan: "ONE GOAL, ONE ALBIREX." },
-        { name: "カターレ富山", station: "JR速星駅", access: "徒歩約55分", stadium: "富山県総合運動公園陸上競技場", capacity: "25,251人", colorName: "スカイブルー×ネイビー", primaryColor: "#008FD5", secondaryColor: "#002F6C", manager: "安達 亮", slogan: "共に、その先へ" },
-        { name: "ジュビロ磐田", station: "JR御厨駅", access: "徒歩約20分", stadium: "ヤマハスタジアム (磐田)", capacity: "15,165人", colorName: "サックスブルー×ホワイト", primaryColor: "#5CA4DA", secondaryColor: "#FFFFFF", manager: "秋葉 忠宏", slogan: "繋ぐ、その先へ" },
+        { name: "カターレ富山", station: "JR速星駅", access: "徒歩約55分", stadium: "富山県総合運動公園陸上競技場", capacity: "25,251人", colorName: "スカイブルー×ネイビー", primaryColor: "#008FD5", secondaryColor: "#002F6C", manager: "安達 亮", slogan: "No Limits" },
+        { name: "ジュビロ磐田", station: "JR御厨駅", access: "徒歩約20分", stadium: "ヤマハスタジアム (磐田)", capacity: "15,165人", colorName: "サックスブルー×ホワイト", primaryColor: "#5CA4DA", secondaryColor: "#FFFFFF", manager: "秋葉 忠宏", slogan: "ジュビロDNAを呼び覚ます" },
         { name: "藤枝MYFC", station: "JR藤枝駅", access: "徒歩約45分", stadium: "藤枝総合運動公園サッカー場", capacity: "13,000人", colorName: "ウィステリアパープル×ホワイト", primaryColor: "#6F368E", secondaryColor: "#FFFFFF", manager: "槙野 智章", slogan: "一体感 +1" },
-        { name: "徳島ヴォルティス", station: "JR鳴門駅", access: "徒歩約25分", stadium: "鳴門・大塚スポーツパーク ポカリスエットスタジアム", capacity: "20,441人", colorName: "ディープブルー×グリーン", primaryColor: "#003B8E", secondaryColor: "#009B4D", manager: "吉本 岳史", slogan: "渦を巻き起こせ" },
+        { name: "徳島ヴォルティス", station: "JR鳴門駅", access: "徒歩約25分", stadium: "鳴門・大塚スポーツパーク ポカリスエットスタジアム", capacity: "20,441人", colorName: "ディープブルー×グリーン", primaryColor: "#003B8E", secondaryColor: "#009B4D", manager: "吉本 岳史", slogan: "徳島とともに、最高の瞬間を" },
         { name: "FC今治", station: "JR大西駅", access: "徒歩約75分", stadium: "アシックス里山スタジアム", capacity: "8,848人", colorName: "マリンブルー×イエロー", primaryColor: "#004EA2", secondaryColor: "#F8D300", manager: "久保山 由清", slogan: "航海を続けよう" },
         { name: "サガン鳥栖", station: "JR鳥栖駅", access: "徒歩約3分", stadium: "駅前不動産スタジアム", capacity: "20,219人", colorName: "サックスブルー×ピンク", primaryColor: "#009FE3", secondaryColor: "#E6007E", manager: "小菊 昭雄", slogan: "ONE HEART 未来" },
         { name: "大分トリニータ", station: "JR滝尾駅", access: "徒歩約70分", stadium: "クラサスドーム大分", capacity: "40,000人", colorName: "ロイヤルブルー×イエロー", primaryColor: "#0054A6", secondaryColor: "#F8D300", manager: "四方田 修平", slogan: "創青湧躍 ～one step forward～" },
         { name: "テゲバジャーロ宮崎", station: "JR日向新富駅", access: "徒歩約12分", stadium: "いちご宮崎新富サッカー場", capacity: "5,375人", colorName: "ピンク×ホワイト", primaryColor: "#E6007E", secondaryColor: "#FFFFFF", manager: "大熊 裕司", slogan: "Respect" },
 
         // J3 (20 Clubs)
-        { name: "福島ユナイテッドFC", station: "JR南福島駅", access: "徒歩約65分", stadium: "とうほう・みんなのスタジアム", capacity: "21,000人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#D70C18", secondaryColor: "#111111", manager: "寺田 周平", slogan: "繋ぐ、福島の力" },
+        { name: "福島ユナイテッドFC", station: "JR庭坂駅", access: "徒歩約100分", stadium: "とうほう・みんなのスタジアム", capacity: "21,000人", colorName: "クリムゾンレッド×ブラック", primaryColor: "#D70C18", secondaryColor: "#111111", manager: "寺田 周平", slogan: "繋ぐ、福島の力" },
         { name: "栃木SC", station: "東武 西川田駅", access: "徒歩約15分", stadium: "カンセキスタジアムとちぎ", capacity: "25,244人", colorName: "ブライトイエロー×ブルー", primaryColor: "#F8E000", secondaryColor: "#005BAC", manager: "濱崎 芳己", slogan: "KEEP MOVING FORWARD" },
         { name: "ザスパ群馬", station: "JR前橋駅", access: "徒歩約50分", stadium: "正田醤油スタジアム群馬", capacity: "17,891人", colorName: "ネイビー×イエロー", primaryColor: "#0A2240", secondaryColor: "#F7D117", manager: "依田 光正", slogan: "挑戦の先へ。 ～ともに未来を切り拓く～" },
         { name: "SC相模原", station: "JR原当麻駅", access: "徒歩約20分", stadium: "相模原ギオンスタジアム", capacity: "15,300人", colorName: "エメラルドグリーン×ブラック", primaryColor: "#009944", secondaryColor: "#111111", manager: "シュタルフ 悠紀", slogan: "緑に染めろ" },
         { name: "松本山雅FC", station: "JR村井駅", access: "徒歩約90分", stadium: "サンプロ アルウィン", capacity: "20,336人", colorName: "ダークグリーン×ホワイト", primaryColor: "#006837", secondaryColor: "#FFFFFF", manager: "石﨑 信弘", slogan: "One Soul サイコウ" },
-        { name: "AC長野パルセイロ", station: "JR篠ノ井駅", access: "徒歩約40分", stadium: "長野Uスタジアム", capacity: "15,515人", colorName: "オレンジ×ネイビー", primaryColor: "#F37021", secondaryColor: "#0B2545", manager: "小林 伸二", slogan: "獅子奮迅" },
+        { name: "AC長野パルセイロ", station: "JR篠ノ井駅", access: "徒歩約40分", stadium: "長野Uスタジアム", capacity: "15,515人", colorName: "オレンジ×ネイビー", primaryColor: "#F37021", secondaryColor: "#0B2545", manager: "小林 伸二", slogan: "PRIDE OF NAGANO" },
         { name: "ツエーゲン金沢", station: "IR東金沢駅", access: "徒歩約15分", stadium: "金沢ゴーゴーカレースタジアム", capacity: "10,728人", colorName: "スカーレットレッド×ブラック", primaryColor: "#C8102E", secondaryColor: "#111111", manager: "辻田 真輝", slogan: "感謝を形に" },
         { name: "FC岐阜", station: "JR岐阜駅", access: "徒歩約50分", stadium: "岐阜メモリアルセンターヒマラヤスタジアム岐阜", capacity: "26,109人", colorName: "フォレストグリーン×ホワイト", primaryColor: "#007A33", secondaryColor: "#FFFFFF", manager: "石丸 清隆", slogan: "AimHigh" },
         { name: "レイラック滋賀FC", station: "JR彦根駅", access: "徒歩約25分", stadium: "平和堂HATOスタジアム", capacity: "15,000人", colorName: "ロイヤルブルー×イエロー", primaryColor: "#005BAC", secondaryColor: "#F7D117", manager: "角田 誠", slogan: "湖国の挑戦、次の景色へ。" },
@@ -539,7 +664,7 @@
         { name: "奈良クラブ", station: "近鉄 奈良駅", access: "徒歩約20分", stadium: "ロートフィールド奈良", capacity: "約30,000人", colorName: "ディープネイビー×レッド", primaryColor: "#002654", secondaryColor: "#D70C18", manager: "大黒 将志", slogan: "深化する、奈良 \"DEEPER. STRONGER. NARA.\"" },
         { name: "ガイナーレ鳥取", station: "JR津ノ井駅", access: "徒歩約40分", stadium: "Axisバードスタジアム", capacity: "16,033人", colorName: "ライトグリーン×ネイビー", primaryColor: "#5EB32E", secondaryColor: "#0A2240", manager: "林 健太郎", slogan: "破YABURE -自らの手で-" },
         { name: "レノファ山口FC", station: "JR大歳駅", access: "徒歩約10分", stadium: "維新みらいふスタジアム", capacity: "19,643人", colorName: "ビビッドオレンジ×ブラック", primaryColor: "#F37021", secondaryColor: "#111111", manager: "小田切 道治", slogan: "RE:RISE" },
-        { name: "カマタマーレ讃岐", station: "JR金蔵寺駅", access: "徒歩約35分", stadium: "四国化成MEGLIOスタジアム", capacity: "30,099人", colorName: "サックスブルー×ネイビー", primaryColor: "#009FE3", secondaryColor: "#0B2545", manager: "大嶽 直人", slogan: "瀬戸内の風を起こせ" },
+        { name: "カマタマーレ讃岐", station: "JR金蔵寺駅", access: "徒歩約35分", stadium: "四国化成MEGLIOスタジアム", capacity: "30,099人", colorName: "サックスブルー×ネイビー", primaryColor: "#009FE3", secondaryColor: "#0B2545", manager: "大嶽 直人", slogan: "ALL FOR SANUKI" },
         { name: "愛媛FC", station: "伊予鉄 鷹ノ子駅", access: "徒歩約55分", stadium: "ニンジニアスタジアム", capacity: "21,401人", colorName: "ブライトオレンジ×ネイビー", primaryColor: "#F37021", secondaryColor: "#0A2240", manager: "大木 武", slogan: "戦覇超昇" },
         { name: "高知ユナイテッドSC", station: "とさでん 曙町電停", access: "徒歩約80分", stadium: "GIKENスタジアム", capacity: "25,000人", colorName: "スカーレットレッド×グリーン", primaryColor: "#C8102E", secondaryColor: "#007A33", manager: "下平 隆宏", slogan: "躍進" },
         { name: "ギラヴァンツ北九州", station: "JR小倉駅", access: "徒歩約7分", stadium: "ミクニワールドスタジアム北九州", capacity: "15,300人", colorName: "サンフラワーイエロー×レッド", primaryColor: "#F8D300", secondaryColor: "#D70C18", manager: "田中 遼太郎", slogan: "ひとつに－この北九州(まち)とともに－" },
